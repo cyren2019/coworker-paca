@@ -446,13 +446,15 @@ a {
 		text-underline-offset: 2px;
 	}
 	a:hover {
-		color: color-mix(in oklab, var(--primary) 80%, black);
+		/* An admin-set accent supplies --accent-hover (one step darker);
+		 * the default palette derives the same relationship from --primary. */
+		color: var(--accent-hover, color-mix(in oklab, var(--primary) 80%, black));
 	}
 	.dark a {
 		color: var(--primary);
 	}
 	.dark a:hover {
-		color: color-mix(in oklab, var(--primary) 80%, white);
+		color: var(--accent-hover, color-mix(in oklab, var(--primary) 80%, white));
 	}
 	/* BlockNote shadcn integration — required border styles */
 	.bn-shadcn * {
