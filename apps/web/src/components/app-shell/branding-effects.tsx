@@ -67,9 +67,10 @@ export function foregroundFor(hex: string): string {
 	return withDark >= withLight ? DARK_FOREGROUND : LIGHT_FOREGROUND;
 }
 
-/** Darkens hex toward black by `amount` (0-1) — used for --lagoon-deep, a
- * hover-state shade one step darker than the base link color, the same
- * relationship index.css's own hardcoded --lagoon/--lagoon-deep pair has. */
+/** Darkens hex toward black by `amount` (0-1) — used for the hover-state
+ * shade of a configured accent (one step darker than the base link colour),
+ * mirroring the relationship the built-in palette has between its accent
+ * and its hover shade. */
 export function darken(hex: string, amount: number): string {
 	const rgb = hexToRgb(hex);
 	if (!rgb) return hex;
@@ -83,7 +84,7 @@ export function darken(hex: string, amount: number): string {
 // so an admin-set color needs to override the whole family together, or the
 // app keeps showing the old hardcoded green everywhere these are used
 // instead of --primary directly: the sidebar, every <a> link (index.css's
-// `@layer base` sets `color: var(--lagoon)` globally), the login hero's
+// `@layer base` sets `color: var(--primary)` globally), the login hero's
 // feature icons, and the rich-text editor's dark-mode text-selection
 // highlight.
 const DIRECT_VARS = [
@@ -91,8 +92,6 @@ const DIRECT_VARS = [
 	"--sidebar-primary",
 	"--ring",
 	"--sidebar-ring",
-	"--lagoon",
-	"--palm",
 	"--bn-colors-selected-background",
 ];
 const FOREGROUND_VARS = [
@@ -122,9 +121,9 @@ export function BrandingEffects() {
 			const foreground = foregroundFor(color);
 			for (const v of DIRECT_VARS) root.style.setProperty(v, color);
 			for (const v of FOREGROUND_VARS) root.style.setProperty(v, foreground);
-			root.style.setProperty("--lagoon-deep", darken(color, DARKEN_AMOUNT));
+			root.style.setProperty("--accent-hover", darken(color, DARKEN_AMOUNT));
 		} else {
-			for (const v of [...DIRECT_VARS, ...FOREGROUND_VARS, "--lagoon-deep"]) {
+			for (const v of [...DIRECT_VARS, ...FOREGROUND_VARS, "--accent-hover"]) {
 				root.style.removeProperty(v);
 			}
 		}

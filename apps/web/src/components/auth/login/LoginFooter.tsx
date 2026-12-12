@@ -4,7 +4,7 @@ export function LoginFooter() {
 	const { t } = useTranslation("auth");
 
 	return (
-		<footer className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 px-5 pb-5 pt-2 text-xs text-(--sea-ink-soft)/60">
+		<footer className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 px-5 pb-5 pt-2 text-xs text-muted-foreground/60">
 			<span>
 				{t("login.footerCopyright", { year: new Date().getFullYear() })}
 			</span>
@@ -13,7 +13,7 @@ export function LoginFooter() {
 				href="https://github.com/Paca-AI/paca"
 				target="_blank"
 				rel="noopener noreferrer"
-				className="transition-colors hover:text-(--sea-ink)"
+				className="transition-colors hover:text-foreground"
 			>
 				{t("login.footerGitHub")}
 			</a>
@@ -22,7 +22,7 @@ export function LoginFooter() {
 				href="https://github.com/Paca-AI/paca/tree/HEAD/docs"
 				target="_blank"
 				rel="noopener noreferrer"
-				className="transition-colors hover:text-(--sea-ink)"
+				className="transition-colors hover:text-foreground"
 			>
 				{t("login.footerDocs")}
 			</a>
@@ -31,7 +31,7 @@ export function LoginFooter() {
 				href="https://github.com/Paca-AI/paca/blob/HEAD/LICENSE"
 				target="_blank"
 				rel="noopener noreferrer"
-				className="transition-colors hover:text-(--sea-ink)"
+				className="transition-colors hover:text-foreground"
 			>
 				{t("login.footerLicense")}
 			</a>

@@ -54,7 +54,7 @@ type ConnectionState = "connecting" | "connected" | "error" | "closed";
 function accentColor(): string {
 	try {
 		const value = getComputedStyle(document.documentElement)
-			.getPropertyValue("--palm")
+			.getPropertyValue("--primary")
 			.trim();
 		return value || "#2563eb";
 	} catch {
@@ -98,7 +98,7 @@ export function EnvironmentTerminal({
 				"'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace",
 			theme: {
 				background: "#00000000",
-				// The app's own brand accent (--palm, index.css) as the cursor —
+				// The app's own brand accent (--primary) as the cursor —
 				// the one place inside a live shell session where that accent
 				// can mean something concrete: this cursor is live right now.
 				// xterm needs a concrete colour here, so it reads the token off

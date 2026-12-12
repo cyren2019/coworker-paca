@@ -30,7 +30,7 @@ export function BrandPanel() {
 	return (
 		<div className="relative hidden flex-col justify-between overflow-hidden rounded-l-xl bg-[#0a0a0a] p-10 lg:flex">
 			{/* Ambient glow — top, tinted with the brand color */}
-			<div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,color-mix(in_oklab,var(--palm)_8%,transparent),transparent_60%)]" />
+			<div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,color-mix(in_oklab,var(--primary)_8%,transparent),transparent_60%)]" />
 
 			{/* Decorative concentric rings — right side */}
 			<div className="pointer-events-none absolute right-0 top-1/2 h-105 w-105 -translate-y-1/2 translate-x-[42%] rounded-full border border-white/5" />
@@ -64,7 +64,7 @@ export function BrandPanel() {
 
 				<h2 className="display-title mb-3 text-3xl font-bold leading-tight text-balance text-white">
 					{t("brand.headingPrefix")}{" "}
-					<span className="text-(--palm)">{t("brand.headingHighlight")}</span>
+					<span className="text-primary">{t("brand.headingHighlight")}</span>
 				</h2>
 				<p className="mb-8 text-sm leading-relaxed text-white/55">
 					{t("brand.tagline")}
@@ -77,8 +77,8 @@ export function BrandPanel() {
 							key={titleKey}
 							className="flex items-start gap-3.5 rounded-xl border border-white/8 bg-white/4 px-4 py-3.5 transition-colors hover:border-white/[0.14] hover:bg-white/[0.07]"
 						>
-							<div className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-[color-mix(in_oklab,var(--palm)_12%,transparent)] ring-1 ring-[color-mix(in_oklab,var(--palm)_20%,transparent)]">
-								<Icon className="size-3.5 text-(--palm)" />
+							<div className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-[color-mix(in_oklab,var(--primary)_12%,transparent)] ring-1 ring-[color-mix(in_oklab,var(--primary)_20%,transparent)]">
+								<Icon className="size-3.5 text-primary" />
 							</div>
 							<div>
 								<p className="text-sm font-semibold text-white/90">

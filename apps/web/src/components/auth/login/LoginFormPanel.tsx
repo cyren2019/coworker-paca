@@ -64,7 +64,7 @@ export function LoginFormPanel({
 				<div className="flex items-center justify-between">
 					<Label
 						htmlFor={field.name}
-						className="cursor-pointer text-sm text-(--sea-ink-soft)"
+						className="cursor-pointer text-sm text-muted-foreground"
 					>
 						{t("login.rememberMe")}
 					</Label>
@@ -103,23 +103,23 @@ export function LoginFormPanel({
 						height={175}
 						className="h-auto w-8"
 					/>
-					<span className="text-base font-bold tracking-tight text-(--sea-ink)">
+					<span className="text-base font-bold tracking-tight text-foreground">
 						{brandName ?? "paca"}
 					</span>
 				</div>
 
 				{/* Heading */}
-				<h1 className="display-title mb-1 text-2xl font-bold text-(--sea-ink) sm:text-3xl">
+				<h1 className="display-title mb-1 text-2xl font-bold text-foreground sm:text-3xl">
 					{t("login.title")}
 				</h1>
-				<p className="mb-8 text-sm text-(--sea-ink-soft)">
+				<p className="mb-8 text-sm text-muted-foreground">
 					{t("login.subtitle")}
 				</p>
 
 				<SsoErrorNotice code={ssoError} />
 
 				{ssoOnly && adminSignIn ? (
-					<p className="mb-5 text-sm text-(--sea-ink-soft)">
+					<p className="mb-5 text-sm text-muted-foreground">
 						{t("login.ssoOnly.adminHint")}
 					</p>
 				) : null}
@@ -155,7 +155,7 @@ export function LoginFormPanel({
 								<div className="space-y-1.5">
 									<Label
 										htmlFor={field.name}
-										className="text-xs font-semibold tracking-wide text-(--sea-ink) uppercase"
+										className="text-xs font-semibold tracking-wide text-foreground uppercase"
 									>
 										{t("login.usernameLabel")}
 									</Label>
@@ -191,7 +191,7 @@ export function LoginFormPanel({
 								<div className="space-y-1.5">
 									<Label
 										htmlFor={field.name}
-										className="text-xs font-semibold tracking-wide text-(--sea-ink) uppercase"
+										className="text-xs font-semibold tracking-wide text-foreground uppercase"
 									>
 										{t("login.passwordLabel")}
 									</Label>
@@ -212,7 +212,7 @@ export function LoginFormPanel({
 										<button
 											type="button"
 											onClick={() => setShowPassword((current) => !current)}
-											className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-(--sea-ink-soft) transition-colors hover:text-(--sea-ink)"
+											className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-muted-foreground transition-colors hover:text-foreground"
 											aria-label={
 												showPassword
 													? t("login.hidePassword")
@@ -285,7 +285,7 @@ export function LoginFormPanel({
 					<p className="mt-5 text-center text-sm">
 						<a
 							href={loginHref(redirectTo, !adminSignIn)}
-							className="font-medium text-(--sea-ink-soft) underline-offset-4 hover:text-(--sea-ink) hover:underline"
+							className="font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
 						>
 							{adminSignIn
 								? t("login.ssoOnly.backToSso")
@@ -295,8 +295,8 @@ export function LoginFormPanel({
 				) : null}
 
 				{/* Divider + admin note */}
-				<div className="mt-6 border-t border-(--line) pt-5">
-					<p className="text-xs leading-relaxed text-(--sea-ink-soft)/70">
+				<div className="mt-6 border-t border-border pt-5">
+					<p className="text-xs leading-relaxed text-muted-foreground/70">
 						{t("login.adminManagedNote")}
 					</p>
 				</div>

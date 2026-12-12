@@ -64,10 +64,10 @@ export function SsoSignInButtons({
 	return (
 		<div className="mt-6">
 			{divider ? (
-				<div className="mb-4 flex items-center gap-3 text-xs text-(--sea-ink-soft)">
-					<span className="h-px flex-1 bg-(--line)" />
+				<div className="mb-4 flex items-center gap-3 text-xs text-muted-foreground">
+					<span className="h-px flex-1 bg-border" />
 					{t("login.sso.divider")}
-					<span className="h-px flex-1 bg-(--line)" />
+					<span className="h-px flex-1 bg-border" />
 				</div>
 			) : null}
 			<div className="space-y-2.5">

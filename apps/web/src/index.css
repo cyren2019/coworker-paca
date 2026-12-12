@@ -31,13 +31,7 @@
 	 * cool grey family (a faint blue tint in the neutrals), so surfaces read
 	 * as one system with the accent rather than a grey app with blue
 	 * buttons. Every text pair meets AA body-text contrast at this root. */
-	--sea-ink: #111827;
-	--sea-ink-soft: #52607a;
-	--lagoon: #1d4ed8;
-	--lagoon-deep: #1e40af;
-	--palm: #2563eb;
 	--line: rgba(15, 23, 42, 0.09);
-	--kicker: #1d4ed8;
 	--bg-base: #ffffff;
 	--header-bg: rgba(255, 255, 255, 0.94);
 	--chip-bg: rgba(255, 255, 255, 0.98);
@@ -87,13 +81,7 @@
 	 * accent. The cold background is part of the identity (ADR-0003), not
 	 * a neutral grey with a blue button on top. Every text pair meets AA
 	 * body-text contrast at this root too. */
-	--sea-ink: #e6ecf5;
-	--sea-ink-soft: #94a3b8;
-	--lagoon: #93c5fd;
-	--lagoon-deep: #bfdbfe;
-	--palm: #60a5fa;
 	--line: rgba(148, 163, 184, 0.12);
-	--kicker: #93c5fd;
 	--bg-base: #0a0f1a;
 	--header-bg: rgba(10, 15, 26, 0.9);
 	--chip-bg: rgba(17, 26, 43, 0.92);
@@ -230,7 +218,7 @@ body,
 
 body {
 	margin: 0;
-	color: var(--sea-ink);
+	color: var(--foreground);
 	font-family: var(--font-sans);
 	background: var(--background);
 	overflow-x: hidden;
@@ -250,7 +238,7 @@ body::before {
 .dark body::before {
 	background: radial-gradient(
 		ellipse 70% 40% at 50% -5%,
-		color-mix(in oklab, var(--palm) 5%, transparent),
+		color-mix(in oklab, var(--primary) 5%, transparent),
 		transparent
 	);
 }
@@ -367,13 +355,13 @@ a {
 	text-transform: uppercase;
 	font-weight: 800;
 	font-size: 0.69rem;
-	color: var(--kicker); /* blue accent */
+	color: var(--primary); /* blue accent */
 }
 
 .nav-link {
 	position: relative;
 	text-decoration: none;
-	color: var(--sea-ink-soft);
+	color: var(--muted-foreground);
 }
 
 .nav-link::after {
@@ -385,13 +373,13 @@ a {
 	height: 2px;
 	transform: scaleX(0);
 	transform-origin: left;
-	background: var(--palm); /* solid accent indicator */
+	background: var(--primary); /* solid accent indicator */
 	transition: transform 170ms ease;
 }
 
 .nav-link:hover,
 .nav-link.is-active {
-	color: var(--sea-ink);
+	color: var(--foreground);
 }
 
 .nav-link:hover::after,
@@ -446,19 +434,19 @@ a {
 	 * win per cascade-layer order, instead of this unconditionally
 	 * overriding them. */
 	a {
-		color: var(--lagoon);
-		text-decoration-color: color-mix(in oklab, var(--lagoon) 35%, transparent);
+		color: var(--primary);
+		text-decoration-color: color-mix(in oklab, var(--primary) 35%, transparent);
 		text-decoration-thickness: 1px;
 		text-underline-offset: 2px;
 	}
 	a:hover {
-		color: var(--lagoon-deep);
+		color: color-mix(in oklab, var(--primary) 80%, black);
 	}
 	.dark a {
-		color: var(--lagoon);
+		color: var(--primary);
 	}
 	.dark a:hover {
-		color: var(--lagoon-deep);
+		color: color-mix(in oklab, var(--primary) 80%, white);
 	}
 	/* BlockNote shadcn integration — required border styles */
 	.bn-shadcn * {

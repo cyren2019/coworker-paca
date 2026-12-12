@@ -25,13 +25,11 @@ const STYLE_VARS = [
 	"--sidebar-primary",
 	"--ring",
 	"--sidebar-ring",
-	"--lagoon",
-	"--palm",
 	"--bn-colors-selected-background",
 	"--primary-foreground",
 	"--sidebar-primary-foreground",
 	"--bn-colors-selected-text",
-	"--lagoon-deep",
+	"--accent-hover",
 ];
 
 function clearRoot() {
@@ -69,7 +67,7 @@ describe("BrandingEffects", () => {
 		}
 		expect(style.getPropertyValue("--primary")).toBe("#dc2626");
 		expect(style.getPropertyValue("--sidebar-primary")).toBe("#dc2626");
-		expect(style.getPropertyValue("--lagoon")).toBe("#dc2626");
+		expect(style.getPropertyValue("--ring")).toBe("#dc2626");
 		expect(style.getPropertyValue("--bn-colors-selected-background")).toBe(
 			"#dc2626",
 		);
