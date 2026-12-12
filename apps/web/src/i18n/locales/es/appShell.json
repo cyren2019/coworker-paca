@@ -130,5 +130,14 @@
 			"tasks": "Tareas",
 			"people": "Personas"
 		}
+	},
+	"activityBar": {
+		"label": "Área de trabajo",
+		"home": "Inicio",
+		"myWork": "Mi trabajo",
+		"conversations": "Conversaciones",
+		"files": "Archivos",
+		"project": "Proyecto actual",
+		"admin": "Administración"
 	}
 }

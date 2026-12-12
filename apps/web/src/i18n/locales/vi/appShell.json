@@ -130,5 +130,14 @@
 			"tasks": "Công việc",
 			"people": "Mọi người"
 		}
+	},
+	"activityBar": {
+		"label": "Không gian làm việc",
+		"home": "Trang chủ",
+		"myWork": "Công việc của tôi",
+		"conversations": "Hội thoại",
+		"files": "Tệp",
+		"project": "Dự án hiện tại",
+		"admin": "Quản trị"
 	}
 }

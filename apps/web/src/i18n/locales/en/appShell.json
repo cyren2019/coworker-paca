@@ -130,5 +130,14 @@
 			"tasks": "Tasks",
 			"people": "People"
 		}
+	},
+	"activityBar": {
+		"label": "Workbench",
+		"home": "Home",
+		"myWork": "My work",
+		"conversations": "Conversations",
+		"files": "Files",
+		"project": "Current project",
+		"admin": "Administration"
 	}
 }

@@ -130,5 +130,14 @@
 			"tasks": "タスク",
 			"people": "メンバー"
 		}
+	},
+	"activityBar": {
+		"label": "ワークベンチ",
+		"home": "ホーム",
+		"myWork": "自分の作業",
+		"conversations": "会話",
+		"files": "ファイル",
+		"project": "現在のプロジェクト",
+		"admin": "管理"
 	}
 }

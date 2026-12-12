@@ -130,5 +130,14 @@
 			"tasks": "任务",
 			"people": "成员"
 		}
+	},
+	"activityBar": {
+		"label": "工作台",
+		"home": "主页",
+		"myWork": "我的工作",
+		"conversations": "对话",
+		"files": "文件",
+		"project": "当前项目",
+		"admin": "管理"
 	}
 }

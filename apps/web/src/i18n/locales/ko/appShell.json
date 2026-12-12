@@ -130,5 +130,14 @@
 			"tasks": "작업",
 			"people": "사람"
 		}
+	},
+	"activityBar": {
+		"label": "워크벤치",
+		"home": "홈",
+		"myWork": "내 작업",
+		"conversations": "대화",
+		"files": "파일",
+		"project": "현재 프로젝트",
+		"admin": "관리"
 	}
 }
