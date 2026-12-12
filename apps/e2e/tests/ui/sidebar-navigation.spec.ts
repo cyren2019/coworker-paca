@@ -465,11 +465,6 @@ const desktopSidebar = (page: Page) =>
 	page.locator('[data-slot="sidebar"][data-state]');
 const sidebarTrigger = (page: Page) => workbench(page).sidebarTrigger;
 const sidebarRail = (page: Page) => page.locator('[data-slot="sidebar-rail"]');
-// The segmented theme buttons only expose their label through `title`. The
-// Status Bar repeats the same three labels, so this stays scoped to the
-// sidebar footer.
-const themeButton = (page: Page, name: "Light" | "Dark" | "Auto") =>
-	workbench(page).sidebarThemeButton(name);
 const ACTIVE_NAV_CLASS = /(^|\s)text-primary(\s|$)/;
 
 async function signInAndOpenSidebar(page: Page) {
