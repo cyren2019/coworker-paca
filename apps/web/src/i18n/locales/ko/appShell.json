@@ -142,6 +142,8 @@
 	},
 	"bottomPanel": {
 		"label": "에이전트 대화",
-		"collapse": "접기"
+		"collapse": "접기",
+		"expand": "펼치기",
+		"openConversations": "대화 열기"
 	}
 }

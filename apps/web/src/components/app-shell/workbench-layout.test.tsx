@@ -11,7 +11,7 @@ function renderLayout(
 			band="wide"
 			activityBar={<nav aria-label="activity" />}
 			sidebar={<aside aria-label="primary sidebar" />}
-			statusBar={<footer aria-label="status" />}
+			statusBar={<footer />}
 			panel={<div>conversation surface</div>}
 			panelOpen
 			onTogglePanel={() => {}}
@@ -27,9 +27,7 @@ describe("WorkbenchLayout", () => {
 		renderLayout();
 		expect(screen.getByTestId("workbench")).toBeInTheDocument();
 		expect(screen.getByTestId("workbench-activity-bar")).toBeInTheDocument();
-		expect(
-			screen.getByTestId("workbench-primary-sidebar"),
-		).toBeInTheDocument();
+		expect(screen.getByTestId("workbench-primary-sidebar")).toBeInTheDocument();
 		expect(screen.getByTestId("workbench-content")).toBeInTheDocument();
 		expect(screen.getByTestId("workbench-status-bar")).toBeInTheDocument();
 		expect(screen.getByText("routed content")).toBeInTheDocument();

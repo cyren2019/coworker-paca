@@ -142,6 +142,8 @@
 	},
 	"bottomPanel": {
 		"label": "智能体对话",
-		"collapse": "折叠"
+		"collapse": "折叠",
+		"expand": "展开",
+		"openConversations": "打开对话"
 	}
 }

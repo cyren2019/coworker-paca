@@ -142,6 +142,8 @@
 	},
 	"bottomPanel": {
 		"label": "აგენტის საუბრები",
-		"collapse": "ჩაკეცვა"
+		"collapse": "ჩაკეცვა",
+		"expand": "გაშლა",
+		"openConversations": "საუბრების გახსნა"
 	}
 }

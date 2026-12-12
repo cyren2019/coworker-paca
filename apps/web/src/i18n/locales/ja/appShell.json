@@ -142,6 +142,8 @@
 	},
 	"bottomPanel": {
 		"label": "エージェントの会話",
-		"collapse": "折りたたむ"
+		"collapse": "折りたたむ",
+		"expand": "展開",
+		"openConversations": "会話を開く"
 	}
 }

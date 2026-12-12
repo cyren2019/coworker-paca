@@ -17,15 +17,17 @@ import {
 	resolveRailActivities,
 } from "@/lib/workbench-navigation";
 
-const ACTIVITY_ICONS: Record<RailActivity["id"], ComponentType<{ className?: string }>> =
-	{
-		home: Home,
-		myWork: ListChecks,
-		conversations: MessageSquare,
-		files: HardDrive,
-		projects: FolderKanban,
-		admin: Settings2,
-	};
+const ACTIVITY_ICONS: Record<
+	RailActivity["id"],
+	ComponentType<{ className?: string }>
+> = {
+	home: Home,
+	myWork: ListChecks,
+	conversations: MessageSquare,
+	files: HardDrive,
+	projects: FolderKanban,
+	admin: Settings2,
+};
 
 /**
  * The Workbench's Activity Bar: the narrow icon rail at the far left that

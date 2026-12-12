@@ -1,8 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-
-import { cn } from "@/lib/utils";
 import type { ViewportBand } from "@/lib/breakpoints";
+import { cn } from "@/lib/utils";
 
 /**
  * The Workbench's fixed region nesting (ADR-0002): the Activity Bar at the
@@ -45,10 +44,7 @@ export function WorkbenchLayout({
 		>
 			<div className="flex min-h-0 flex-1">
 				{!narrow && (
-					<div
-						data-testid="workbench-activity-bar"
-						className="shrink-0"
-					>
+					<div data-testid="workbench-activity-bar" className="shrink-0">
 						{activityBar}
 					</div>
 				)}
