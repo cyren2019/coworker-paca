@@ -2318,11 +2318,21 @@ function AdminSidebarSection({
 /** The Workbench's Primary Sidebar. `embedded` lays it out in normal flow
  *  inside the workbench frame (the default desktop presentation); the narrow
  *  band still renders it as the mobile sheet regardless. */
-export function AppSidebar({ embedded = false }: { embedded?: boolean } = {}) {
+export function AppSidebar({
+	embedded = false,
+	sidebarPane: providedSidebarPane,
+}: {
+	embedded?: boolean;
+	/** The live sidebar pane, when the caller already owns one (the
+	 *  Workbench frame does, so the resize handle and the frame share one
+	 *  width). Falls back to this component's own pane for standalone use. */
+	sidebarPane?: ReturnType<typeof usePaneWidth>;
+} = {}) {
 	const { t } = useTranslation("appShell");
 	const { t: tShared } = useTranslation("shared");
 	const { state: sidebarState, isMobile } = useSidebar();
-	const sidebarPane = usePaneWidth(SIDEBAR_PANE);
+	const ownSidebarPane = usePaneWidth(SIDEBAR_PANE);
+	const sidebarPane = providedSidebarPane ?? ownSidebarPane;
 	const { hasPermission } = usePermissions();
 	const { projectId } = useParams({ strict: false });
 	const { data: user } = useQuery(currentUserQueryOptions);

@@ -23,6 +23,7 @@ export function WorkbenchLayout({
 	panel,
 	panelOpen,
 	panelHeight,
+	panelPane,
 	onTogglePanel,
 	children,
 }: {
@@ -34,12 +35,15 @@ export function WorkbenchLayout({
 	panelOpen: boolean;
 	/** The panel's stored height in px; falls back to the pane default. */
 	panelHeight?: number;
+	/** The live panel pane, when the caller already owns one. */
+	panelPane?: ReturnType<typeof usePaneWidth>;
 	onTogglePanel: () => void;
 	children: ReactNode;
 }) {
 	const { t } = useTranslation("appShell");
-	const panelPane = usePaneWidth(BOTTOM_PANEL_PANE);
-	const height = panelHeight ?? panelPane.width;
+	const ownPanelPane = usePaneWidth(BOTTOM_PANEL_PANE);
+	const activePane = panelPane ?? ownPanelPane;
+	const height = panelHeight ?? activePane.width;
 	const narrow = band === "narrow";
 	const placement = band === "wide" ? "docked" : "overlay";
 
@@ -72,7 +76,7 @@ export function WorkbenchLayout({
 						<PanelRegion
 							placement={placement}
 							height={height}
-							pane={panelPane}
+							pane={activePane}
 							resizable={placement === "docked"}
 							onToggle={onTogglePanel}
 							label={t("bottomPanel.label")}

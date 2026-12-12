@@ -31,7 +31,11 @@ import { isPasswordChangeRequired } from "@/lib/api-error";
 import { currentUserQueryOptions } from "@/lib/auth-api";
 import { isDoNotDisturbActive } from "@/lib/do-not-disturb";
 import { playNotificationSound } from "@/lib/notification-sound";
-import { SIDEBAR_PANE, usePaneWidth } from "@/lib/pane-width";
+import {
+	BOTTOM_PANEL_PANE,
+	SIDEBAR_PANE,
+	usePaneWidth,
+} from "@/lib/pane-width";
 import { PluginRegistryProvider } from "@/lib/plugins/registry";
 import { type PushSettings, pushSettingsQueryOptions } from "@/lib/push-api";
 import { ShortcutProvider } from "@/lib/shortcuts/provider";
@@ -104,7 +108,11 @@ function AuthenticatedLayout() {
 	// Mirrors AppSidebar/useDocumentTitle: read the active project id from
 	// whatever route is mounted instead of parsing the pathname.
 	const { projectId: routeProjectId } = useParams({ strict: false });
+	// Each pane is read once here and threaded down as props: the embedded
+	// sidebar's resize handle and the workbench frame's panel handle must
+	// share the same live width, and the narrow band has neither pane.
 	const sidebarPane = usePaneWidth(SIDEBAR_PANE);
+	const panelPane = usePaneWidth(BOTTOM_PANEL_PANE);
 	const band = useViewportBand();
 	// The narrow band keeps today's presentation: the single mobile sidebar
 	// sheet and the floating chat. Wider bands get the Workbench chrome.
@@ -211,10 +219,13 @@ function AuthenticatedLayout() {
 					<WorkbenchLayout
 						band={band}
 						activityBar={<ActivityBar projectId={panelProjectId} />}
-						sidebar={<AppSidebar embedded={!isNarrow} />}
+						sidebar={
+							<AppSidebar embedded={!isNarrow} sidebarPane={sidebarPane} />
+						}
 						statusBar={<StatusBar />}
 						panel={<BottomPanelConversations projectId={panelProjectId} />}
 						panelOpen={canShowPanel && panelOpen}
+						panelPane={panelPane}
 						onTogglePanel={() => setPanelOpen(!panelOpen)}
 					>
 						<header className="flex h-12 shrink-0 items-center gap-2 bg-background border-b border-border/60 px-4 sticky top-0 z-10">
