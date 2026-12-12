@@ -143,8 +143,10 @@ test.describe("Sidebar Navigation", () => {
 			await page.getByRole("button", { name: "Toggle Sidebar" }).click();
 
 			// Verify sidebar is open and content is accessible
-			await expect(page.getByText("Theme")).toBeVisible();
-			await expect(page.getByRole("button", { name: "Light" })).toBeVisible();
+			await expect(
+				workbench(page).primarySidebar.getByText("Theme", { exact: true }),
+			).toBeVisible();
+			await expect(workbench(page).sidebarThemeButton("Light")).toBeVisible();
 
 			// Verify the primary navigation link remains accessible inside the sheet.
 			await expect(sidebarHome(page)).toBeVisible();
