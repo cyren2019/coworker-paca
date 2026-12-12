@@ -38,7 +38,7 @@ function SetPasswordPage() {
 					<div className="grid lg:grid-cols-[1fr_420px]">
 						{/* Brand / context panel */}
 						<div className="relative hidden flex-col justify-between overflow-hidden rounded-l-xl bg-[#0a0a0a] p-10 lg:flex">
-							<div className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full bg-[radial-gradient(circle,color-mix(in_oklab,var(--palm)_7%,transparent),transparent_60%)]" />
+							<div className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full bg-[radial-gradient(circle,color-mix(in_oklab,var(--primary)_7%,transparent),transparent_60%)]" />
 							<div className="pointer-events-none absolute right-0 top-1/2 h-96 w-96 -translate-y-1/2 translate-x-[42%] rounded-full border border-white/5" />
 							<div className="pointer-events-none absolute right-0 top-1/2 h-64 w-64 -translate-y-1/2 translate-x-[42%] rounded-full border border-white/7" />
 							<div className="relative">
@@ -81,19 +81,19 @@ function SetPasswordPage() {
 							<div className="relative">
 								<div className="mb-7 flex items-center gap-2.5 lg:hidden">
 									<div className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-(--chip-line) bg-(--chip-bg)">
-										<Sparkles className="size-3.5 text-(--lagoon)" />
+										<Sparkles className="size-3.5 text-primary" />
 									</div>
-									<span className="text-sm font-bold tracking-tight text-(--sea-ink)">
+									<span className="text-sm font-bold tracking-tight text-foreground">
 										paca
 									</span>
 								</div>
 
 								{state === "invalid" ? (
 									<>
-										<h1 className="display-title mb-2 text-2xl font-bold text-(--sea-ink) sm:text-3xl">
+										<h1 className="display-title mb-2 text-2xl font-bold text-foreground sm:text-3xl">
 											{t("setPassword.invalidTokenTitle")}
 										</h1>
-										<p className="mb-8 text-sm text-(--sea-ink-soft)">
+										<p className="mb-8 text-sm text-muted-foreground">
 											{t("setPassword.invalidTokenDesc")}
 										</p>
 										<Link
@@ -111,10 +111,10 @@ function SetPasswordPage() {
 										<div className="mb-3 flex items-center gap-2 text-primary">
 											<PartyPopper className="size-5" />
 										</div>
-										<h1 className="display-title mb-2 text-2xl font-bold text-(--sea-ink) sm:text-3xl">
+										<h1 className="display-title mb-2 text-2xl font-bold text-foreground sm:text-3xl">
 											{t("setPassword.title")}
 										</h1>
-										<p className="mb-8 text-sm text-(--sea-ink-soft)">
+										<p className="mb-8 text-sm text-muted-foreground">
 											{t("setPassword.success")}
 										</p>
 										<Link
@@ -129,10 +129,10 @@ function SetPasswordPage() {
 									</>
 								) : (
 									<>
-										<h1 className="display-title mb-1 text-2xl font-bold text-(--sea-ink) sm:text-3xl">
+										<h1 className="display-title mb-1 text-2xl font-bold text-foreground sm:text-3xl">
 											{t("setPassword.title")}
 										</h1>
-										<p className="mb-8 text-sm text-(--sea-ink-soft)">
+										<p className="mb-8 text-sm text-muted-foreground">
 											{t("setPassword.subtitle")}
 										</p>
 										<SetPasswordForm
@@ -148,7 +148,7 @@ function SetPasswordPage() {
 				</div>
 			</main>
 
-			<footer className="py-4 text-center text-xs text-(--sea-ink-soft) opacity-60">
+			<footer className="py-4 text-center text-xs text-muted-foreground opacity-60">
 				{t("changePassword.footerCopyright", {
 					year: new Date().getFullYear(),
 				})}

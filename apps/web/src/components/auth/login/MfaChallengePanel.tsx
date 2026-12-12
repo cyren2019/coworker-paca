@@ -123,14 +123,14 @@ export function MfaChallengePanel({ pending }: { pending: PendingMfa }) {
 			<div className="mb-5 flex size-11 items-center justify-center rounded-xl bg-primary/10 ring-1 ring-primary/20">
 				<ShieldCheck className="size-5 text-primary" />
 			</div>
-			<h1 className="display-title mb-1 text-2xl font-bold text-(--sea-ink) sm:text-3xl">
+			<h1 className="display-title mb-1 text-2xl font-bold text-foreground sm:text-3xl">
 				{hasCode && hasPasskey
 					? t("login.mfa.titleBoth")
 					: hasCode
 						? t("login.mfa.title")
 						: t("login.mfa.titlePasskey")}
 			</h1>
-			<p className="mb-8 text-sm text-(--sea-ink-soft)">
+			<p className="mb-8 text-sm text-muted-foreground">
 				{hasCode && hasPasskey
 					? t("login.mfa.subtitleBoth")
 					: hasCode
@@ -164,13 +164,13 @@ export function MfaChallengePanel({ pending }: { pending: PendingMfa }) {
 				) : null}
 
 				{!hasCode && !hasPasskey ? (
-					<p className="text-sm text-(--sea-ink-soft)">
+					<p className="text-sm text-muted-foreground">
 						{t("login.mfa.passkeyUnsupported")}
 					</p>
 				) : null}
 
 				{hasCode && hasPasskey ? (
-					<div className="flex items-center gap-3 text-xs text-(--sea-ink-soft) uppercase">
+					<div className="flex items-center gap-3 text-xs text-muted-foreground uppercase">
 						<span className="h-px flex-1 bg-current opacity-20" />
 						{t("login.mfa.or")}
 						<span className="h-px flex-1 bg-current opacity-20" />
@@ -188,7 +188,7 @@ export function MfaChallengePanel({ pending }: { pending: PendingMfa }) {
 						<div className="space-y-1.5">
 							<Label
 								htmlFor="mfa-code"
-								className="text-xs font-semibold tracking-wide text-(--sea-ink) uppercase"
+								className="text-xs font-semibold tracking-wide text-foreground uppercase"
 							>
 								{t("login.mfa.codeLabel")}
 							</Label>
@@ -203,7 +203,7 @@ export function MfaChallengePanel({ pending }: { pending: PendingMfa }) {
 								onChange={(e) => setCode(e.target.value)}
 								className="h-10 font-mono tracking-widest"
 							/>
-							<p className="text-xs text-(--sea-ink-soft)">
+							<p className="text-xs text-muted-foreground">
 								{t("login.mfa.hint")}
 							</p>
 						</div>
@@ -229,7 +229,7 @@ export function MfaChallengePanel({ pending }: { pending: PendingMfa }) {
 				<button
 					type="button"
 					onClick={() => void back()}
-					className="w-full text-center text-sm text-(--sea-ink-soft) hover:text-(--sea-ink)"
+					className="w-full text-center text-sm text-muted-foreground hover:text-foreground"
 				>
 					{t("login.mfa.back")}
 				</button>

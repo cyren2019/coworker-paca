@@ -130,5 +130,33 @@
 			"tasks": "Задачи",
 			"people": "Люди"
 		}
+	},
+	"activityBar": {
+		"label": "Рабочая область",
+		"home": "Главная",
+		"myWork": "Моя работа",
+		"conversations": "Беседы",
+		"files": "Файлы",
+		"project": "Текущий проект",
+		"admin": "Администрирование"
+	},
+	"bottomPanel": {
+		"label": "Беседы агентов",
+		"collapse": "Свернуть",
+		"expand": "Развернуть",
+		"openConversations": "Открыть беседы",
+		"conversations": "Беседы",
+		"newConversation": "Новая беседа",
+		"untitledConversation": "Беседа без названия",
+		"noConversations": "Пока нет бесед"
+	},
+	"statusBar": {
+		"connected": "Подключено",
+		"disconnected": "Отключено",
+		"reconnect": "Переподключить",
+		"project": "Проект: {{name}}",
+		"running_one": "Выполняется бесед: {{count}}",
+		"running_other": "Выполняется бесед: {{count}}",
+		"version": "Версия"
 	}
 }

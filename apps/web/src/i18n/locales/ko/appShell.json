@@ -130,5 +130,33 @@
 			"tasks": "작업",
 			"people": "사람"
 		}
+	},
+	"activityBar": {
+		"label": "워크벤치",
+		"home": "홈",
+		"myWork": "내 작업",
+		"conversations": "대화",
+		"files": "파일",
+		"project": "현재 프로젝트",
+		"admin": "관리"
+	},
+	"bottomPanel": {
+		"label": "에이전트 대화",
+		"collapse": "접기",
+		"expand": "펼치기",
+		"openConversations": "대화 열기",
+		"conversations": "대화",
+		"newConversation": "새 대화",
+		"untitledConversation": "제목 없는 대화",
+		"noConversations": "아직 대화가 없습니다"
+	},
+	"statusBar": {
+		"connected": "연결됨",
+		"disconnected": "연결 끊김",
+		"reconnect": "다시 연결",
+		"project": "프로젝트: {{name}}",
+		"running_one": "대화 {{count}}개 실행 중",
+		"running_other": "대화 {{count}}개 실행 중",
+		"version": "버전"
 	}
 }

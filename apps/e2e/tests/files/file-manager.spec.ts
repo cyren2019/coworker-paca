@@ -120,9 +120,10 @@ test.describe("File manager", () => {
 		if (isMobile) {
 			await page.getByRole("button", { name: "Toggle Sidebar" }).click();
 		}
+		const sidebar = page.getByTestId("primary-sidebar");
 		for (const label of ["Files", "Recent", "Starred", "Trash"]) {
 			await expect(
-				page.getByRole("link", { name: label, exact: true }),
+				sidebar.getByRole("link", { name: label, exact: true }),
 			).toBeVisible();
 		}
 		if (isMobile) {

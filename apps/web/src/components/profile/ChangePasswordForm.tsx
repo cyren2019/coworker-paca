@@ -186,7 +186,7 @@ export function ChangePasswordForm({ onSuccess }: ChangePasswordFormProps) {
 			<div className="space-y-1.5">
 				<Label
 					htmlFor="current-password"
-					className="text-xs font-semibold uppercase tracking-wide text-(--sea-ink)"
+					className="text-xs font-semibold uppercase tracking-wide text-foreground"
 				>
 					{t("changePassword.fields.currentPassword")}
 				</Label>
@@ -217,7 +217,7 @@ export function ChangePasswordForm({ onSuccess }: ChangePasswordFormProps) {
 					<button
 						type="button"
 						onClick={() => setShowCurrentPassword((current) => !current)}
-						className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-(--sea-ink-soft) transition-colors hover:text-(--sea-ink)"
+						className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-muted-foreground transition-colors hover:text-foreground"
 						aria-label={
 							showCurrentPassword
 								? t("changePassword.aria.hideCurrentPassword")
@@ -245,7 +245,7 @@ export function ChangePasswordForm({ onSuccess }: ChangePasswordFormProps) {
 			<div className="space-y-1.5">
 				<Label
 					htmlFor="new-password"
-					className="text-xs font-semibold uppercase tracking-wide text-(--sea-ink)"
+					className="text-xs font-semibold uppercase tracking-wide text-foreground"
 				>
 					{t("changePassword.fields.newPassword")}
 				</Label>
@@ -274,7 +274,7 @@ export function ChangePasswordForm({ onSuccess }: ChangePasswordFormProps) {
 					<button
 						type="button"
 						onClick={() => setShowNewPassword((current) => !current)}
-						className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-(--sea-ink-soft) transition-colors hover:text-(--sea-ink)"
+						className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-muted-foreground transition-colors hover:text-foreground"
 						aria-label={
 							showNewPassword
 								? t("changePassword.aria.hideNewPassword")
@@ -297,7 +297,7 @@ export function ChangePasswordForm({ onSuccess }: ChangePasswordFormProps) {
 						{newPasswordError}
 					</p>
 				) : (
-					<p className="mt-1 text-xs text-(--sea-ink-soft)">
+					<p className="mt-1 text-xs text-muted-foreground">
 						{t("changePassword.fields.newPasswordHint")}
 					</p>
 				)}
@@ -306,7 +306,7 @@ export function ChangePasswordForm({ onSuccess }: ChangePasswordFormProps) {
 			<div className="space-y-1.5">
 				<Label
 					htmlFor="confirm-password"
-					className="text-xs font-semibold uppercase tracking-wide text-(--sea-ink)"
+					className="text-xs font-semibold uppercase tracking-wide text-foreground"
 				>
 					{t("changePassword.fields.confirmPassword")}
 				</Label>
@@ -337,7 +337,7 @@ export function ChangePasswordForm({ onSuccess }: ChangePasswordFormProps) {
 					<button
 						type="button"
 						onClick={() => setShowConfirmPassword((current) => !current)}
-						className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-(--sea-ink-soft) transition-colors hover:text-(--sea-ink)"
+						className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-muted-foreground transition-colors hover:text-foreground"
 						aria-label={
 							showConfirmPassword
 								? t("changePassword.aria.hideConfirmPassword")

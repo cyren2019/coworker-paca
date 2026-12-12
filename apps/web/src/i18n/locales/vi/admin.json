@@ -434,8 +434,8 @@
 			"colorsLabel": "Màu chủ đạo",
 			"colorsDescription": "Chọn màu nhấn dùng cho nút bấm và điểm nhấn trên toàn bộ ứng dụng — màu sẽ tự động điều chỉnh cho chế độ sáng và tối.",
 			"colorPresets": {
-				"green": "Xanh lá",
 				"blue": "Xanh dương",
+				"green": "Xanh lá",
 				"teal": "Xanh ngọc",
 				"indigo": "Chàm",
 				"purple": "Tím",

@@ -130,5 +130,33 @@
 			"tasks": "Tâches",
 			"people": "Personnes"
 		}
+	},
+	"activityBar": {
+		"label": "Espace de travail",
+		"home": "Accueil",
+		"myWork": "Mon travail",
+		"conversations": "Conversations",
+		"files": "Fichiers",
+		"project": "Projet actuel",
+		"admin": "Administration"
+	},
+	"bottomPanel": {
+		"label": "Conversations d'agents",
+		"collapse": "Réduire",
+		"expand": "Développer",
+		"openConversations": "Ouvrir les conversations",
+		"conversations": "Conversations",
+		"newConversation": "Nouvelle conversation",
+		"untitledConversation": "Conversation sans titre",
+		"noConversations": "Aucune conversation pour le moment"
+	},
+	"statusBar": {
+		"connected": "Connecté",
+		"disconnected": "Déconnecté",
+		"reconnect": "Reconnecter",
+		"project": "Projet : {{name}}",
+		"running_one": "{{count}} conversation en cours",
+		"running_other": "{{count}} conversations en cours",
+		"version": "Version"
 	}
 }

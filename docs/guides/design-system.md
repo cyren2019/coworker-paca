@@ -38,37 +38,51 @@ This document defines the visual language, component patterns, and interaction c
 
 ## Design Concept
 
-### High-Contrast Minimalism
+### Blue Workbench
 
-Paca's visual language is **High-Contrast Minimalism** — an aesthetic built on two principles that reinforce each other:
+Paca's visual language is **Blue Workbench** — a product that reads as blue in both modes, with the cold ground doing as much of the work as the accent:
 
-**Minimalism** strips away noise. No gradient meshes, no dot grids, no layered translucency effects. Surfaces are flat, pure, and intentional. Every visual element earns its presence.
+**Restraint.** No gradient meshes, no dot grids, no layered translucency effects. Surfaces are flat and intentional. Every visual element earns its presence.
 
-**High Contrast** makes hierarchy unmistakable. Deep black text on pure white, pure white text on near-black, and a single electric lime accent (`#9ed957`) that signals action, focus, and energy without ambiguity.
+**One signal.** Every primary action, focus ring, active navigation item and link shares one blue accent, so the interface has a single learnable signal. The neutrals are allowed to drift cool around it — that coolness is part of the identity, not a neutral grey with blue paint on top.
 
 ### Palette
 
+Both roots are defined in `apps/web/src/index.css`. Every text/background pair below meets the WCAG AA body-text ratio (4.5:1) in its own mode.
+
 | Token | Light | Dark | Role |
 |---|---|---|---|
-| `--background` | `#ffffff` | `#0a0a0a` | Page and modal root — absolutely pure |
-| `--foreground` | `#111111` | `#f0f0f0` | Primary text — near-black / near-white |
-| `--primary` | `#9ed957` | `#9ed957` | Lime accent — CTAs, active states, focus rings |
-| `--primary-foreground` | `#0d0d0d` | `#0a0a0a` | Text on lime buttons — always dark |
-| `--card` | `#ffffff` | `#111111` | Component surface |
-| `--muted` | `#f5f5f5` | `#1a1a1a` | Subtle background fills |
-| `--muted-foreground` | `#737373` | `#888888` | Labels, placeholders, secondary text |
-| `--border` | `#d4d4d4` | `#2a2a2a` | Structural dividers |
-| `--sidebar` | `#fafafa` | `#0d0d0d` | Navigation surface |
+| `--background` | `#ffffff` | `#0a0f1a` | Page and modal root — near-white / deep blue-black |
+| `--foreground` | `#111827` | `#e6ecf5` | Primary text — near-black / near-white |
+| `--primary` | `#2563eb` | `#60a5fa` | Blue accent — CTAs, active states, focus rings |
+| `--primary-foreground` | `#ffffff` | `#0a0f1a` | Text on accent-coloured buttons |
+| `--card` | `#ffffff` | `#101a2b` | Component surface |
+| `--muted` | `#f4f6fa` | `#131f33` | Subtle background fills (cool-tinted) |
+| `--muted-foreground` | `#52607a` | `#94a3b8` | Labels, placeholders, secondary text |
+| `--border` | `#cdd5e1` | `#243247` | Structural dividers — cool grey |
+| `--sidebar` | `#f7f9fc` | `#0c1220` | Navigation surface |
+
+The dark root uses a blue-black ground (`#0a0f1a`) rather than a neutral near-black, and its borders and mutes are cool-grey. The light root keeps near-white surfaces so long reading sessions stay comfortable.
+
+### Brand accent
+
+Blue is the shipped default. An administrator can still choose another accent from the instance branding settings; that stored colour overrides the **whole accent family** at once (`--primary`, `--sidebar-primary`, `--ring`, `--sidebar-ring`, the global link colour, and the rich-text editor's selection highlight), so a rebrand never leaves the old accent behind in a handful of surfaces. The foreground on accent-coloured controls is picked by contrast ratio, not a brightness guess. A fresh instance leads its preset list with blue; an instance that has explicitly stored a colour keeps it, and is never re-branded against the admin's choice.
+
 
 ### Design Rules
 
-1. **Pure backgrounds**: Light mode is `#ffffff` — no tints, no gradients. Dark mode is `#0a0a0a`. Never tint the root canvas.
-2. **One accent, consistently applied**: Lime (`#9ed957`) is the only chromatic accent. Use it for primary actions, active nav indicators, focus rings, and kicker labels.
-3. **No decorative backgrounds**: No mesh gradients, no dot grids. Contrast comes from content relationships, not ornamental texture.
-4. **Sharp but subtle radii**: Border radius is `0.5rem` (8px) — just enough softness to feel crafted, not rounded to the point of looking playful.
-5. **Flat shadows**: Shadows are `0 1px 3px rgba(0,0,0,0.07)` at most — present for elevation cues, never decorative.
-6. **Emerald for completion**: The emerald green (`bg-emerald-500`) is reserved exclusively for success/completed states (checkboxes, progress bars at 100%).
-7. **Standard type scale only**: Font sizes always use Tailwind's named scale (`text-xs` … `text-3xl`). Never `text-[13px]`, `text-[0.8rem]`, or any other arbitrary value — see [Type Scale](#typography).
+1. **Near-white light, blue-black dark**: Light mode surfaces are pure or near-pure white; dark mode never uses a neutral grey ground. The canvas is part of the brand.
+2. **One accent, consistently applied**: Blue (`--primary`) is the only chromatic brand accent. Use it for primary actions, active nav indicators, focus rings, and links. An admin-set accent overrides the whole family (see [Brand accent](#brand-accent)); never hardcode an accent hex in component code.
+3. **Cool neutrals are intentional**: Muted surfaces, borders and shadows may carry a faint blue tint. Do not "correct" them back to achromatic grey — that contrast is the point.
+4. **No decorative backgrounds**: No mesh gradients, no dot grids. Contrast comes from content relationships, not ornamental texture.
+5. **Sharp but subtle radii**: Border radius is `0.5rem` (8px) — just enough softness to feel crafted, not rounded to the point of looking playful.
+6. **Cool, restrained shadows**: Shadows are soft and neutral-but-cool, present for elevation cues, never decorative. Avoid warm-brown shadow tints and heavy glow effects.
+7. **Success and destructive stay distinct from the accent**: Emerald remains reserved for completion (checkboxes, progress bars at 100%); destructive red for deletion and validation errors. Neither should read as the brand accent.
+8. **Standard type scale only**: Font sizes always use Tailwind's named scale (`text-xs` … `text-3xl`). Never `text-[13px]`, `text-[0.8rem]`, or any other arbitrary value — see [Type Scale](#typography).
+
+### Workbench chrome
+
+The authenticated shell is the **Workbench** (see `GLOSSARY.md` and ADR-0002): an **Activity Bar** at the far left selecting the sidebar's view, a collapsible **Primary Sidebar**, the routed content with an optional **Bottom Panel** for **Agent Conversations**, and a **Status Bar** spanning the bottom. Chrome surfaces use `--sidebar` and the cool border tokens; the content column uses `--background`. Three breakpoints drive the layout: full chrome at or above 1280px, a collapsible sidebar and an overlaying panel from 768px, and the single-sidebar plus floating-chat presentation below 768px. Structural elements carry stable `data-testid` hooks so end-to-end page objects never depend on incidental DOM shape.
 
 ---
 
@@ -85,7 +99,7 @@ We use **opacity-modulated semantic tokens** — never raw hex values in compone
 | Destructive | `text-destructive` | Delete buttons, validation errors |
 | Success | `bg-emerald-500` (via Tailwind) | Completed states, checkmarks, confirmations |
 
-**Key rule:** Every "secondary" or "subtle" background uses a fraction of `muted` or `card` with opacity between 10–50%. Because `--muted` is a neutral gray (`#f5f5f5` light / `#1a1a1a` dark), opacity fractions produce clean, achromatic layers — no blue tinting, no color bleed. The single chromatic accent (`--primary: #9ed957`) therefore lands with full punch wherever it appears.
+**Key rule:** Every "secondary" or "subtle" background uses a fraction of `muted` or `card` with opacity between 10–50%. Because `--muted` is a cool-tinted neutral (`#f4f6fa` light / `#131f33` dark), opacity fractions produce soft blue-grey layers that sit naturally beside the accent. The single brand accent (`--primary: #2563eb` / `#60a5fa`) still lands with full punch wherever it appears.
 
 ---
 
@@ -218,7 +232,7 @@ Every section heading has a horizontal gradient line that fades to transparent:
 
 ## Shadows & Depth
 
-Shadows are minimal — High-Contrast Minimalism uses content relationships and borders to convey depth, not elaborate shadow stacks:
+Shadows are minimal — the blue workbench uses content relationships and borders to convey depth, not elaborate shadow stacks:
 
 | Context | Shadow |
 |---|---|
@@ -230,7 +244,7 @@ Shadows are minimal — High-Contrast Minimalism uses content relationships and 
 | **Focused input** | `shadow-sm shadow-primary/10` |
 | **island-shell** | `0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04)` |
 
-**Rule:** Never use blue- or color-tinted shadows. All shadows are neutral black at low opacity.
+**Rule:** Shadows are neutral-but-cool at low opacity. Do not introduce warm-brown shadow tints, and do not replace the soft elevation shadow with a glow.
 
 ---
 

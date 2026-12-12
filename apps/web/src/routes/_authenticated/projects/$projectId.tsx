@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { AIChatFloat } from "@/components/projects/ai-chat-float";
 import { ReportIssueButton } from "@/components/report-issue-button";
 import { useProjectPermissions } from "@/hooks/use-project-permissions";
+import { useViewportBand } from "@/hooks/use-viewport-band";
 import { useProjectRealtime } from "@/hooks/use-project-realtime";
 import { projectQueryOptions } from "@/lib/project-api";
 
@@ -54,6 +55,11 @@ function ProjectLayout() {
 	// 403s on click.
 	const { hasProjectPermission } = useProjectPermissions(projectId);
 	const canChat = hasProjectPermission("conversations:write");
+	// The floating chat is the narrow-viewport presentation of the agent
+	// conversation surface. Above that band the Workbench's Bottom Panel
+	// carries the same components, so showing both would duplicate it.
+	const band = useViewportBand();
+	const useFloatingChat = band === "narrow";
 
 	if (isError || !project) {
 		return (
@@ -68,7 +74,9 @@ function ProjectLayout() {
 	return (
 		<>
 			<Outlet />
-			{!onConversationsPage && canChat && <AIChatFloat projectId={projectId} />}
+			{useFloatingChat && !onConversationsPage && canChat && (
+				<AIChatFloat projectId={projectId} />
+			)}
 		</>
 	);
 }

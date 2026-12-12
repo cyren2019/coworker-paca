@@ -23,21 +23,54 @@ export function rgbToHex([r, g, b]: [number, number, number]): string {
 	return `#${[r, g, b].map((c) => clamp(c).toString(16).padStart(2, "0")).join("")}`;
 }
 
-/** Picks the same near-black/white pair index.css already hardcodes for
- * --primary-foreground (#0a0a0a / #ffffff) via a standard perceived-
- * brightness threshold, so admin-set colors keep readable button/icon text
- * without the admin having to pick a foreground color themselves. */
-export function foregroundFor(hex: string): string {
-	const rgb = hexToRgb(hex);
-	if (!rgb) return "#ffffff";
-	const [r, g, b] = rgb;
-	const brightness = (r * 299 + g * 587 + b * 114) / 1000;
-	return brightness > 150 ? "#0a0a0a" : "#ffffff";
+// The two foregrounds an admin accent may take: the palette's deep ground
+// and white. White is the default (a missing/invalid accent is treated as a
+// dark one).
+const DARK_FOREGROUND = "#0a0f1a";
+const LIGHT_FOREGROUND = "#ffffff";
+
+function linearChannel(channel: number): number {
+	const c = channel / 255;
+	return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 }
 
-/** Darkens hex toward black by `amount` (0-1) — used for --lagoon-deep, a
- * hover-state shade one step darker than the base link color, the same
- * relationship index.css's own hardcoded --lagoon/--lagoon-deep pair has. */
+function relativeLuminance([r, g, b]: [number, number, number]): number {
+	return (
+		0.2126 * linearChannel(r) +
+		0.7152 * linearChannel(g) +
+		0.0722 * linearChannel(b)
+	);
+}
+
+function contrastRatio(a: number, b: number): number {
+	const [hi, lo] = a > b ? [a, b] : [b, a];
+	return (hi + 0.05) / (lo + 0.05);
+}
+
+/** Picks the foreground (deep ground or white) that actually contrasts
+ *  better with an admin-set accent — a WCAG contrast comparison rather than a
+ *  brightness threshold, so mid-tone accents (teal, orange) keep readable
+ *  button/icon text too. The near-black is the palette's own deep ground so
+ *  it sits in the blue theme rather than a stale pure black. */
+export function foregroundFor(hex: string): string {
+	const rgb = hexToRgb(hex);
+	if (!rgb) return LIGHT_FOREGROUND;
+	const accentLuminance = relativeLuminance(rgb);
+	const withDark = contrastRatio(
+		accentLuminance,
+		relativeLuminance([0x0a, 0x0f, 0x1a]),
+	);
+	const withLight = contrastRatio(
+		accentLuminance,
+		relativeLuminance([255, 255, 255]),
+	);
+	return withDark >= withLight ? DARK_FOREGROUND : LIGHT_FOREGROUND;
+}
+
+/** Darkens hex toward black by `amount` (0-1) — used for the hover-state
+ * shade of a configured accent (one step darker than the base link colour),
+ * mirroring the relationship the built-in palette has between its accent
+ * and its hover shade. */
 export function darken(hex: string, amount: number): string {
 	const rgb = hexToRgb(hex);
 	if (!rgb) return hex;
@@ -51,7 +84,7 @@ export function darken(hex: string, amount: number): string {
 // so an admin-set color needs to override the whole family together, or the
 // app keeps showing the old hardcoded green everywhere these are used
 // instead of --primary directly: the sidebar, every <a> link (index.css's
-// `@layer base` sets `color: var(--lagoon)` globally), the login hero's
+// `@layer base` sets `color: var(--primary)` globally), the login hero's
 // feature icons, and the rich-text editor's dark-mode text-selection
 // highlight.
 const DIRECT_VARS = [
@@ -59,8 +92,6 @@ const DIRECT_VARS = [
 	"--sidebar-primary",
 	"--ring",
 	"--sidebar-ring",
-	"--lagoon",
-	"--palm",
 	"--bn-colors-selected-background",
 ];
 const FOREGROUND_VARS = [
@@ -90,9 +121,9 @@ export function BrandingEffects() {
 			const foreground = foregroundFor(color);
 			for (const v of DIRECT_VARS) root.style.setProperty(v, color);
 			for (const v of FOREGROUND_VARS) root.style.setProperty(v, foreground);
-			root.style.setProperty("--lagoon-deep", darken(color, DARKEN_AMOUNT));
+			root.style.setProperty("--accent-hover", darken(color, DARKEN_AMOUNT));
 		} else {
-			for (const v of [...DIRECT_VARS, ...FOREGROUND_VARS, "--lagoon-deep"]) {
+			for (const v of [...DIRECT_VARS, ...FOREGROUND_VARS, "--accent-hover"]) {
 				root.style.removeProperty(v);
 			}
 		}

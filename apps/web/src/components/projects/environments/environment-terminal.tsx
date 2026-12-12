@@ -48,6 +48,20 @@ function encodeResizeFrame(rows: number, cols: number): Uint8Array {
 
 type ConnectionState = "connecting" | "connected" | "error" | "closed";
 
+/** The live brand accent as a concrete colour, for canvas-based widgets
+ *  (xterm) that cannot resolve a CSS custom property themselves. Falls back
+ *  to the light-mode accent when the token is unavailable (SSR/tests). */
+function accentColor(): string {
+	try {
+		const value = getComputedStyle(document.documentElement)
+			.getPropertyValue("--primary")
+			.trim();
+		return value || "#2563eb";
+	} catch {
+		return "#2563eb";
+	}
+}
+
 export function EnvironmentTerminal({
 	projectId,
 	environmentId,
@@ -84,10 +98,13 @@ export function EnvironmentTerminal({
 				"'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace",
 			theme: {
 				background: "#00000000",
-				// The app's own lime accent (--palm, index.css) as the cursor —
+				// The app's own brand accent (--primary) as the cursor —
 				// the one place inside a live shell session where that accent
 				// can mean something concrete: this cursor is live right now.
-				cursor: "#9ed957",
+				// xterm needs a concrete colour here, so it reads the token off
+				// the document root at mount rather than hardcoding a literal
+				// that would keep showing the old accent after a rebrand.
+				cursor: accentColor(),
 				cursorAccent: "#0d1117",
 			},
 		});
@@ -249,8 +266,8 @@ export function EnvironmentTerminal({
 						</span>
 					)}
 					{state === "connected" && (
-						<span className="flex items-center gap-1.5 font-medium text-[#9ed957]">
-							<span className="size-1.5 rounded-full bg-[#9ed957] animate-pulse" />
+						<span className="flex items-center gap-1.5 font-medium text-primary">
+							<span className="size-1.5 rounded-full bg-primary animate-pulse" />
 							{t("environments.detail.terminal.connected")}
 						</span>
 					)}

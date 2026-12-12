@@ -2,6 +2,7 @@
 // seed: tests/seed.spec.ts
 
 import { ensureLoginForm } from "../helpers/e2e-api";
+import { WorkbenchPage } from "../../pages/workbench.page";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import {
 	authRequest,
@@ -16,6 +17,11 @@ import {
 function profileMenuButton(page: Page) {
 	return page.getByRole("button", { name: /Admin super_admin/i });
 }
+
+// The Activity Bar and the Primary Sidebar both offer Home on wide bands, so
+// navigation queries stay scoped to the sidebar region.
+const workbench = (page: Page) => new WorkbenchPage(page);
+const sidebarHome = (page: Page) => workbench(page).sidebarLink("Home");
 
 test.describe("Sidebar Navigation", () => {
 	const signInAsAdmin = async (page: Page) => {
@@ -50,18 +56,24 @@ test.describe("Sidebar Navigation", () => {
 			await page.getByRole("button", { name: "Toggle Sidebar" }).click();
 
 			// Verify the sidebar content is now visible in the overlay
-			await expect(page.getByText("Home")).toBeVisible();
-			await expect(page.getByText("Global Roles")).toBeVisible();
+			await expect(workbench(page).sidebarLink("Home")).toBeVisible();
+			await expect(
+				workbench(page).sidebarLink("Global Roles"),
+			).toBeVisible();
 
 			// Close the sidebar by clicking outside or escape key
 			await page.keyboard.press("Escape");
 
 			// Verify the sidebar is closed (Global Roles link should not be visible)
-			await expect(page.getByText("Global Roles")).not.toBeVisible();
+			await expect(
+				workbench(page).sidebarLink("Global Roles"),
+			).toHaveCount(0);
 		} else {
 			// On desktop, verify the sidebar is expanded by default
-			await expect(page.getByText("Home")).toBeVisible();
-			await expect(page.getByText("Global Roles")).toBeVisible();
+			await expect(workbench(page).sidebarLink("Home")).toBeVisible();
+			await expect(
+				workbench(page).sidebarLink("Global Roles"),
+			).toBeVisible();
 
 			// Click the sidebar trigger button to collapse the sidebar
 			await sidebarTrigger(page).click();
@@ -70,8 +82,10 @@ test.describe("Sidebar Navigation", () => {
 			await sidebarTrigger(page).click();
 
 			// Verify the sidebar is in expanded state and navigation items show labels alongside icons when expanded
-			await expect(page.getByText("Home")).toBeVisible();
-			await expect(page.getByText("Global Roles")).toBeVisible();
+			await expect(workbench(page).sidebarLink("Home")).toBeVisible();
+			await expect(
+				workbench(page).sidebarLink("Global Roles"),
+			).toBeVisible();
 		}
 	});
 
@@ -87,10 +101,10 @@ test.describe("Sidebar Navigation", () => {
 		}
 
 		// Verify the "Home" navigation item is marked as active
-		await expect(page.getByRole("link", { name: "Home" })).toBeVisible();
+		await expect(sidebarHome(page)).toBeVisible();
 
 		// Click the "Global Roles" navigation item
-		await page.getByRole("link", { name: "Global Roles" }).click();
+		await workbench(page).sidebarLink("Global Roles").click();
 
 		// Verify the "Global Roles" navigation item is marked as active and browser is on the global roles page
 		await expect(page).toHaveURL(/\/admin\/global-roles/);
@@ -129,23 +143,27 @@ test.describe("Sidebar Navigation", () => {
 			await page.getByRole("button", { name: "Toggle Sidebar" }).click();
 
 			// Verify sidebar is open and content is accessible
-			await expect(page.getByText("Theme")).toBeVisible();
-			await expect(page.getByRole("button", { name: "Light" })).toBeVisible();
+			await expect(
+				workbench(page).primarySidebar.getByText("Theme", { exact: true }),
+			).toBeVisible();
+			await expect(workbench(page).sidebarThemeButton("Light")).toBeVisible();
 
 			// Verify the primary navigation link remains accessible inside the sheet.
-			await expect(page.getByRole("link", { name: "Home" })).toBeVisible();
+			await expect(sidebarHome(page)).toBeVisible();
 
 			// Close the sidebar using escape key or clicking outside
 			await page.keyboard.press("Escape");
 
 			// Verify sidebar is closed
-			await expect(page.getByText("Global Roles")).not.toBeVisible();
+			await expect(
+				workbench(page).sidebarLink("Global Roles"),
+			).toHaveCount(0);
 		} else {
 			// On desktop, test keyboard shortcut Cmd+B to toggle sidebar
 			await page.keyboard.press("Meta+b");
 
 			// Verify the collapsed sidebar still exposes icon-only navigation and profile access.
-			const homeLink = page.getByRole("link", { name: "Home" });
+			const homeLink = sidebarHome(page);
 			await expect(homeLink).toBeVisible();
 
 			// Focus remains reliable in the collapsed state even when animated labels overlap pointer events.
@@ -156,7 +174,11 @@ test.describe("Sidebar Navigation", () => {
 			await page.keyboard.press("Meta+b");
 
 			// Verify sidebar is expanded again (navigation labels should be visible)
-			await expect(page.getByText("Administration")).toBeVisible();
+			await expect(
+				workbench(page).primarySidebar.getByText("Administration", {
+					exact: true,
+				}),
+			).toBeVisible();
 		}
 	});
 
@@ -172,20 +194,15 @@ test.describe("Sidebar Navigation", () => {
 		}
 
 		// Verify theme switcher shows three options when sidebar is expanded
-		await expect(page.getByRole("button", { name: "Light" })).toBeVisible();
-		await expect(page.getByRole("button", { name: "Dark" })).toBeVisible();
-		await expect(
-			page
-				.locator("text=Theme")
-				.locator("..")
-				.getByRole("button", { name: "Auto", exact: true }),
-		).toBeVisible();
+		await expect(workbench(page).sidebarThemeButton("Light")).toBeVisible();
+		await expect(workbench(page).sidebarThemeButton("Dark")).toBeVisible();
+		await expect(workbench(page).sidebarThemeButton("Auto")).toBeVisible();
 
 		// Test selecting a theme changes appearance
-		await page.getByRole("button", { name: "Dark" }).click();
+		await workbench(page).sidebarThemeButton("Dark").click();
 
 		// Verify the dark theme is now active (check CSS classes or data attributes)
-		const darkButton = page.getByRole("button", { name: "Dark" });
+		const darkButton = workbench(page).sidebarThemeButton("Dark");
 		// The button should have visual indication it's selected (active state in snapshot)
 		await expect(darkButton).toBeVisible(); // Basic check that theme switch worked
 
@@ -213,7 +230,11 @@ test.describe("Sidebar Navigation", () => {
 			await page.getByRole("button", { name: "Toggle Sidebar" }).click();
 
 			// Verify it's open
-			await expect(page.getByText("Administration")).toBeVisible();
+			await expect(
+				workbench(page).primarySidebar.getByText("Administration", {
+					exact: true,
+				}),
+			).toBeVisible();
 
 			// Close it
 			await page.keyboard.press("Escape");
@@ -237,7 +258,11 @@ test.describe("Sidebar Navigation", () => {
 
 		if (!isMobile) {
 			// Test expanded state after reload (current behavior on desktop)
-			await expect(page.getByText("Administration")).toBeVisible();
+			await expect(
+				workbench(page).primarySidebar.getByText("Administration", {
+					exact: true,
+				}),
+			).toBeVisible();
 		}
 	});
 
@@ -253,11 +278,12 @@ test.describe("Sidebar Navigation", () => {
 		}
 
 		// Verify administration section is visible to admin users
-		await expect(page.getByText("Administration")).toBeVisible();
+		const shell = workbench(page);
 		await expect(
-			page.getByRole("link", { name: "Global Roles" }),
+			shell.primarySidebar.getByText("Administration", { exact: true }),
 		).toBeVisible();
-		await expect(page.getByRole("link", { name: "Users" })).toBeVisible();
+		await expect(shell.sidebarLink("Global Roles")).toBeVisible();
+		await expect(shell.sidebarLink("Users")).toBeVisible();
 
 		if (!isMobile) {
 			// Test admin items remain accessible when sidebar is collapsed (desktop only)
@@ -296,9 +322,13 @@ test.describe("Sidebar Navigation - Mobile Behavior", () => {
 		).toBeVisible();
 
 		// Verify sidebar content is accessible
-		await expect(page.getByText("Administration")).toBeVisible();
 		await expect(
-			page.getByRole("link", { name: "Global Roles" }),
+			workbench(page).primarySidebar.getByText("Administration", {
+				exact: true,
+			}),
+		).toBeVisible();
+		await expect(
+			workbench(page).sidebarLink("Global Roles"),
 		).toBeVisible();
 	});
 
@@ -311,13 +341,21 @@ test.describe("Sidebar Navigation - Mobile Behavior", () => {
 		await page.getByRole("button", { name: "Toggle Sidebar" }).click();
 
 		// Verify sidebar is open
-		await expect(page.getByText("Administration")).toBeVisible();
+		await expect(
+			workbench(page).primarySidebar.getByText("Administration", {
+				exact: true,
+			}),
+		).toBeVisible();
 
 		// Press Escape key
 		await page.keyboard.press("Escape");
 
 		// Wait for sidebar to close and verify navigation items are not visible
-		await expect(page.getByText("Administration")).not.toBeVisible();
+		await expect(
+			workbench(page).primarySidebar
+				.getByText("Administration", { exact: true })
+				.first(),
+		).toHaveCount(0);
 	});
 
 	test("Brand logo and app name are visible inside the mobile sheet", async ({
@@ -386,11 +424,19 @@ test.describe("Sidebar Navigation - Mobile Behavior", () => {
 
 			// Test sidebar opens and closes
 			await page.getByRole("button", { name: "Toggle Sidebar" }).click();
-			await expect(page.getByText("Administration")).toBeVisible();
+			await expect(
+				workbench(page).primarySidebar.getByText("Administration", {
+					exact: true,
+				}),
+			).toBeVisible();
 
 			// Close sidebar for next iteration
 			await page.keyboard.press("Escape");
-			await expect(page.getByText("Administration")).not.toBeVisible();
+			await expect(
+				workbench(page).primarySidebar
+					.getByText("Administration", { exact: true })
+					.first(),
+			).toHaveCount(0);
 
 			// Verify no horizontal scroll
 			const hasHorizontalScroll = await page.evaluate(
@@ -417,12 +463,8 @@ const tooltipContent = (page: Page, text: string): Locator =>
 
 const desktopSidebar = (page: Page) =>
 	page.locator('[data-slot="sidebar"][data-state]');
-const sidebarTrigger = (page: Page) =>
-	page.getByRole("main").getByRole("button", { name: "Toggle Sidebar" });
+const sidebarTrigger = (page: Page) => workbench(page).sidebarTrigger;
 const sidebarRail = (page: Page) => page.locator('[data-slot="sidebar-rail"]');
-// The segmented theme buttons only expose their label through `title`.
-const themeButton = (page: Page, name: "Light" | "Dark" | "Auto") =>
-	page.getByRole("button", { name, exact: true });
 const ACTIVE_NAV_CLASS = /(^|\s)text-primary(\s|$)/;
 
 async function signInAndOpenSidebar(page: Page) {
@@ -466,7 +508,7 @@ test.describe("Sidebar Navigation - Desktop collapse and rail", () => {
 			"data-state",
 			"expanded",
 		);
-		await expect(page.getByRole("link", { name: "Home" })).toBeVisible();
+		await expect(sidebarHome(page)).toBeVisible();
 	});
 
 	test("The keyboard shortcut toggles the sidebar", async ({ page }) => {
@@ -515,7 +557,7 @@ test.describe("Sidebar Navigation - Desktop collapse and rail", () => {
 			"collapsed",
 		);
 
-		await page.getByRole("link", { name: "Home" }).hover();
+		await sidebarHome(page).hover();
 
 		await expect(tooltipContent(page, "Home")).toBeVisible();
 	});
@@ -529,7 +571,7 @@ test.describe("Sidebar Navigation - Desktop collapse and rail", () => {
 			"collapsed",
 		);
 
-		await page.getByRole("link", { name: "Global Roles" }).hover();
+		await workbench(page).sidebarLink("Global Roles").hover();
 
 		await expect(tooltipContent(page, "Global Roles")).toBeVisible();
 	});
@@ -541,24 +583,20 @@ test.describe("Sidebar Navigation - Active state", () => {
 	}) => {
 		await signInAndOpenSidebar(page);
 
-		await expect(page.getByRole("link", { name: "Home" })).toHaveClass(
-			ACTIVE_NAV_CLASS,
-		);
-		await expect(page.getByRole("link", { name: "Users" })).not.toHaveClass(
+		await expect(sidebarHome(page)).toHaveClass(ACTIVE_NAV_CLASS);
+		await expect(workbench(page).sidebarLink("Users")).not.toHaveClass(
 			ACTIVE_NAV_CLASS,
 		);
 
-		await page.getByRole("link", { name: "Users" }).click();
+		await workbench(page).sidebarLink("Users").click();
 		await expect(page).toHaveURL(/\/admin\/users/);
 
 		// On mobile the sheet stays open across navigation, so the items are
 		// still in view.
-		await expect(page.getByRole("link", { name: "Users" })).toHaveClass(
+		await expect(workbench(page).sidebarLink("Users")).toHaveClass(
 			ACTIVE_NAV_CLASS,
 		);
-		await expect(page.getByRole("link", { name: "Home" })).not.toHaveClass(
-			ACTIVE_NAV_CLASS,
-		);
+		await expect(sidebarHome(page)).not.toHaveClass(ACTIVE_NAV_CLASS);
 	});
 });
 
@@ -604,17 +642,20 @@ test.describe("Sidebar Navigation - Administration visibility by permission", ()
 
 		await signInAsMemberAndOpenSidebar(page, username);
 
+		const shell = workbench(page);
 		// The sidebar itself rendered ...
-		await expect(page.getByRole("link", { name: "Home" })).toBeVisible();
+		await expect(shell.sidebarLink("Home")).toBeVisible();
 		// ... but none of the admin navigation did.
-		await expect(page.getByText("Administration", { exact: true })).toHaveCount(
+		await expect(
+			shell.primarySidebar.getByText("Administration", { exact: true }),
+		).toHaveCount(0);
+		await expect(shell.sidebarLink("Global Roles")).toHaveCount(0);
+		await expect(shell.sidebarLink("Users")).toHaveCount(0);
+		await expect(shell.sidebarLink("What's New")).toHaveCount(0);
+		// The rail's Administration entry is hidden too.
+		await expect(shell.activityBar.getByTestId("activity-admin")).toHaveCount(
 			0,
 		);
-		await expect(page.getByRole("link", { name: "Global Roles" })).toHaveCount(
-			0,
-		);
-		await expect(page.getByRole("link", { name: "Users" })).toHaveCount(0);
-		await expect(page.getByRole("link", { name: "What's New" })).toHaveCount(0);
 	});
 
 	test("A user with only users.read sees Administration with just the permitted items", async ({
@@ -629,15 +670,14 @@ test.describe("Sidebar Navigation - Administration visibility by permission", ()
 
 		await signInAsMemberAndOpenSidebar(page, username);
 
+		const shell = workbench(page);
 		await expect(
-			page.getByText("Administration", { exact: true }),
+			shell.primarySidebar.getByText("Administration", { exact: true }),
 		).toBeVisible();
-		await expect(page.getByRole("link", { name: "Users" })).toBeVisible();
-		await expect(page.getByRole("link", { name: "Global Roles" })).toHaveCount(
-			0,
-		);
-		await expect(page.getByRole("link", { name: "Plugins" })).toHaveCount(0);
-		await expect(page.getByRole("link", { name: "Settings" })).toHaveCount(0);
+		await expect(shell.sidebarLink("Users")).toBeVisible();
+		await expect(shell.sidebarLink("Global Roles")).toHaveCount(0);
+		await expect(shell.sidebarLink("Plugins")).toHaveCount(0);
+		await expect(shell.sidebarLink("Settings")).toHaveCount(0);
 	});
 });
 
@@ -647,19 +687,23 @@ test.describe("Sidebar Navigation - Theme switcher", () => {
 	}) => {
 		await signInAndOpenSidebar(page);
 
-		await themeButton(page, "Light").click();
+		await workbench(page).sidebarThemeButton("Light").click();
 		await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-		await expect(themeButton(page, "Light")).toHaveClass(/bg-sidebar-accent/);
-		await expect(themeButton(page, "Dark")).not.toHaveClass(
+		await expect(workbench(page).sidebarThemeButton("Light")).toHaveClass(
+			/bg-sidebar-accent/,
+		);
+		await expect(workbench(page).sidebarThemeButton("Dark")).not.toHaveClass(
 			/bg-sidebar-accent/,
 		);
 
-		await themeButton(page, "Dark").click();
+		await workbench(page).sidebarThemeButton("Dark").click();
 
 		await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 		await expect(page.locator("html")).toHaveClass(/(^|\s)dark(\s|$)/);
-		await expect(themeButton(page, "Dark")).toHaveClass(/bg-sidebar-accent/);
-		await expect(themeButton(page, "Light")).not.toHaveClass(
+		await expect(workbench(page).sidebarThemeButton("Dark")).toHaveClass(
+			/bg-sidebar-accent/,
+		);
+		await expect(workbench(page).sidebarThemeButton("Light")).not.toHaveClass(
 			/bg-sidebar-accent/,
 		);
 	});
@@ -673,7 +717,7 @@ test.describe("Sidebar Navigation - Theme switcher", () => {
 		);
 		await page.context().clearCookies();
 		await signIn(page);
-		await themeButton(page, "Light").click();
+		await workbench(page).sidebarThemeButton("Light").click();
 		await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 
 		await sidebarTrigger(page).click();
@@ -683,7 +727,9 @@ test.describe("Sidebar Navigation - Theme switcher", () => {
 		);
 
 		// The three segmented buttons are hidden; one cycling button replaces them.
-		await expect(themeButton(page, "Light")).toBeHidden();
+		await expect(
+			workbench(page).sidebarThemeButton("Light"),
+		).toBeHidden();
 		const cycleButton = page
 			.locator('[data-slot="sidebar-footer"] [data-slot="sidebar-menu"] button')
 			.first();
