@@ -14,6 +14,7 @@ function renderLayout(
 			statusBar={<footer />}
 			panel={<div>conversation surface</div>}
 			panelOpen
+			panelHeight={320}
 			onTogglePanel={() => {}}
 			{...overrides}
 		>
@@ -68,5 +69,26 @@ describe("WorkbenchLayout", () => {
 		expect(
 			screen.queryByTestId("workbench-activity-bar"),
 		).not.toBeInTheDocument();
+	});
+});
+
+describe("WorkbenchLayout panel sizing", () => {
+	it("exposes the sticky panel height as a CSS variable for the region", () => {
+		renderLayout({ panelHeight: 420, band: "wide" });
+		const panel = screen.getByTestId("workbench-bottom-panel");
+		expect(panel.getAttribute("style")).toContain(
+			"--paca-bottom-panel-height: 420px",
+		);
+	});
+
+	it("offers a resize handle only while the panel is docked", () => {
+		const wide = renderLayout({ panelHeight: 420, band: "wide" });
+		expect(screen.queryByTestId("panel-resize-handle")).toBeInTheDocument();
+		wide.unmount();
+
+		// The middle band overlays a fixed-height panel; there is nothing to
+		// resize against the content column.
+		renderLayout({ panelHeight: 420, band: "medium" });
+		expect(screen.queryByTestId("panel-resize-handle")).not.toBeInTheDocument();
 	});
 });

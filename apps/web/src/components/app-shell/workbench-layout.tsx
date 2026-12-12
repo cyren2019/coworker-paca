@@ -1,6 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { PanelResizeHandle } from "@/components/shared/panel-resize-handle";
 import type { ViewportBand } from "@/lib/breakpoints";
+import { BOTTOM_PANEL_PANE, usePaneWidth } from "@/lib/pane-width";
 import { cn } from "@/lib/utils";
 
 /**
@@ -20,6 +22,7 @@ export function WorkbenchLayout({
 	statusBar,
 	panel,
 	panelOpen,
+	panelHeight,
 	onTogglePanel,
 	children,
 }: {
@@ -29,10 +32,14 @@ export function WorkbenchLayout({
 	statusBar: ReactNode;
 	panel: ReactNode;
 	panelOpen: boolean;
+	/** The panel's stored height in px; falls back to the pane default. */
+	panelHeight?: number;
 	onTogglePanel: () => void;
 	children: ReactNode;
 }) {
 	const { t } = useTranslation("appShell");
+	const panelPane = usePaneWidth(BOTTOM_PANEL_PANE);
+	const height = panelHeight ?? panelPane.width;
 	const narrow = band === "narrow";
 	const placement = band === "wide" ? "docked" : "overlay";
 
@@ -64,6 +71,9 @@ export function WorkbenchLayout({
 					{panelOpen && !narrow && (
 						<PanelRegion
 							placement={placement}
+							height={height}
+							pane={panelPane}
+							resizable={placement === "docked"}
 							onToggle={onTogglePanel}
 							label={t("bottomPanel.label")}
 							collapseLabel={t("bottomPanel.collapse")}
@@ -82,12 +92,18 @@ export function WorkbenchLayout({
 
 function PanelRegion({
 	placement,
+	height,
+	pane,
+	resizable,
 	onToggle,
 	label,
 	collapseLabel,
 	children,
 }: {
 	placement: "docked" | "overlay";
+	height: number;
+	pane: ReturnType<typeof usePaneWidth>;
+	resizable: boolean;
 	onToggle: () => void;
 	label: string;
 	collapseLabel: string;
@@ -100,16 +116,25 @@ function PanelRegion({
 			aria-label={label}
 			style={
 				{
-					"--bottom-panel-height": "var(--paca-bottom-panel-height, 320px)",
+					"--paca-bottom-panel-height": `${height}px`,
+					height: `${height}px`,
 				} as CSSProperties
 			}
 			className={cn(
-				"flex min-h-0 flex-col border-border bg-background",
+				"relative flex min-h-0 shrink-0 flex-col border-border bg-background",
 				placement === "docked"
 					? "border-t"
-					: "absolute inset-x-0 bottom-0 z-30 h-(--bottom-panel-height) border-t shadow-[0_-12px_32px_-16px_color-mix(in_oklab,var(--foreground)_28%,transparent)]",
+					: "absolute inset-x-0 bottom-0 z-30 border-t shadow-[0_-12px_32px_-16px_color-mix(in_oklab,var(--foreground)_28%,transparent)]",
 			)}
 		>
+			{resizable && (
+				<PanelResizeHandle
+					config={BOTTOM_PANEL_PANE}
+					pane={pane}
+					label={label}
+					testId="panel-resize-handle"
+				/>
+			)}
 			<div className="flex h-9 shrink-0 items-center justify-between border-b border-border/60 px-3">
 				<span className="text-xs font-medium text-muted-foreground">
 					{label}

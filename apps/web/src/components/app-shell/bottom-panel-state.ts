@@ -37,8 +37,8 @@ export function useRunningConversationCount(): number {
 	).length;
 }
 
-/** Translation helper re-exported so components that only need the panel
- *  labels do not import i18n directly. */
+/** Translation helper so components that only need the panel labels do not
+ *  reach into the appShell namespace themselves. */
 export function usePanelLabels() {
 	const { t } = useTranslation("appShell");
 	return {
@@ -48,3 +48,6 @@ export function usePanelLabels() {
 		openConversations: t("bottomPanel.openConversations"),
 	};
 }
+
+/** Storage key for whether the Bottom Panel is open. */
+export const BOTTOM_PANEL_OPEN_KEY = "paca:bottom-panel-open";
