@@ -133,6 +133,10 @@ import { projectAvatar } from "@/lib/provider-logos";
 import { createLoadMoreScrollHandler } from "@/lib/scroll-pagination";
 import { cn } from "@/lib/utils";
 import {
+	GLOBAL_SECTION_ORDER,
+	resolveWorkbenchArea,
+} from "@/lib/workbench-navigation";
+import {
 	DOC_NODE_DRAG_TYPE,
 	type DocNodeDragPayload,
 	isMoveBlocked,
@@ -2233,6 +2237,80 @@ function ThemeSwitcher() {
 	);
 }
 
+// ── Admin section ─────────────────────────────────────────────────────────────
+/** The Administration group of the Primary Sidebar. Split out so the
+ *  global-section order can place it without duplicating the permission
+ *  logic; it is never rendered for a principal with no admin access. */
+function AdminSidebarSection({
+	showAdminSection,
+	canAccessGlobalRoles,
+	canAccessUsers,
+	canAccessGlobalAgents,
+	canAccessServiceAccounts,
+	canAccessPlugins,
+	canAccessSettings,
+}: {
+	showAdminSection: boolean;
+	canAccessGlobalRoles: boolean;
+	canAccessUsers: boolean;
+	canAccessGlobalAgents: boolean;
+	canAccessServiceAccounts: boolean;
+	canAccessPlugins: boolean;
+	canAccessSettings: boolean;
+}) {
+	const { t } = useTranslation("appShell");
+	if (!showAdminSection) return null;
+	return (
+		<SidebarGroup>
+			<SidebarGroupLabel>{t("nav.administration")}</SidebarGroupLabel>
+			<SidebarGroupContent>
+				<SidebarMenu>
+					{canAccessGlobalRoles ? (
+						<NavItem
+							to="/admin/global-roles"
+							icon={Shield}
+							label={t("nav.globalRoles")}
+						/>
+					) : null}
+					{canAccessUsers ? (
+						<NavItem to="/admin/users" icon={Users} label={t("nav.users")} />
+					) : null}
+					{canAccessGlobalAgents ? (
+						<NavItem to="/admin/agents" icon={Bot} label={t("nav.agents")} />
+					) : null}
+					{canAccessServiceAccounts ? (
+						<NavItem
+							to="/admin/service-accounts"
+							icon={ServerCog}
+							label={t("nav.serviceAccounts")}
+						/>
+					) : null}
+					{canAccessPlugins ? (
+						<NavItem
+							to="/admin/plugins"
+							icon={Puzzle}
+							label={t("nav.plugins")}
+							exact
+						/>
+					) : null}
+					{canAccessSettings ? (
+						<NavItem
+							to="/admin/settings"
+							icon={Settings}
+							label={t("nav.settings")}
+						/>
+					) : null}
+					<NavItem
+						to="/admin/changelog"
+						icon={Sparkles}
+						label={t("nav.changelog")}
+					/>
+				</SidebarMenu>
+			</SidebarGroupContent>
+		</SidebarGroup>
+	);
+}
+
 // ── App Sidebar ────────────────────────────────────────────────────────────────
 export function AppSidebar() {
 	const { t } = useTranslation("appShell");
@@ -2294,6 +2372,15 @@ export function AppSidebar() {
 	const { hasProjectPermission } = useProjectPermissions(projectId ?? "");
 	const canReadDocs =
 		hasPermission("docs:read") || hasProjectPermission("docs:read");
+	// Outside a project the Primary Sidebar leads with the section the
+	// current area belongs to (Activity Bar selection), while every other
+	// section stays present so no destination is lost.
+	const location = useRouterState({ select: (s) => s.location.pathname });
+	const area = resolveWorkbenchArea(location, projectId);
+	const globalSectionOrder =
+		area === "project"
+			? GLOBAL_SECTION_ORDER.workspace
+			: GLOBAL_SECTION_ORDER[area];
 
 	return (
 		<Sidebar collapsible="icon">
@@ -2330,99 +2417,65 @@ export function AppSidebar() {
 					</>
 				) : (
 					<>
-						{user && (
-							<SidebarGroup>
-								<SidebarGroupContent>
-									<SidebarMenu>
-										<NavItem to="/home" icon={Home} label={t("nav.home")} />
-										<NavItem
-											to="/my-work"
-											icon={ListChecks}
-											label={t("nav.myWork")}
+						{globalSectionOrder.map((section) => {
+							switch (section) {
+								case "workspace":
+									return user ? (
+										<SidebarGroup key={section}>
+											<SidebarGroupContent>
+												<SidebarMenu>
+													<NavItem
+														to="/home"
+														icon={Home}
+														label={t("nav.home")}
+													/>
+													<NavItem
+														to="/my-work"
+														icon={ListChecks}
+														label={t("nav.myWork")}
+													/>
+													<NavItem
+														to="/conversations"
+														icon={MessageSquare}
+														label={t("nav.conversations")}
+													/>
+												</SidebarMenu>
+											</SidebarGroupContent>
+										</SidebarGroup>
+									) : null;
+								case "files":
+									return <FilesSidebarSection key={section} />;
+								case "admin":
+									return showAdminSection ? (
+										<AdminSidebarSection
+											key={section}
+											showAdminSection={showAdminSection}
+											canAccessGlobalRoles={canAccessGlobalRoles}
+											canAccessUsers={canAccessUsers}
+											canAccessGlobalAgents={canAccessGlobalAgents}
+											canAccessServiceAccounts={canAccessServiceAccounts}
+											canAccessPlugins={canAccessPlugins}
+											canAccessSettings={canAccessSettings}
 										/>
-										<NavItem
-											to="/conversations"
-											icon={MessageSquare}
-											label={t("nav.conversations")}
-										/>
-									</SidebarMenu>
-								</SidebarGroupContent>
-							</SidebarGroup>
-						)}
-
-						<FilesSidebarSection />
+									) : null;
+								case "plugins":
+									return showPluginsSection ? (
+										<CollapsibleSidebarGroup
+											key={section}
+											storageKey="paca:sidebar-admin-plugins-collapsed"
+											label={t("nav.plugins")}
+										>
+											<SidebarMenu>
+												<PluginAdminPages navItems={adminPluginNavItems} />
+											</SidebarMenu>
+										</CollapsibleSidebarGroup>
+									) : null;
+								default:
+									return null;
+							}
+						})}
 
 						<ExtensionPoint point="sidebar.general.section" />
-						{/* Admin section */}
-						{showAdminSection ? (
-							<SidebarGroup>
-								<SidebarGroupLabel>{t("nav.administration")}</SidebarGroupLabel>
-								<SidebarGroupContent>
-									<SidebarMenu>
-										{canAccessGlobalRoles ? (
-											<NavItem
-												to="/admin/global-roles"
-												icon={Shield}
-												label={t("nav.globalRoles")}
-											/>
-										) : null}
-										{canAccessUsers ? (
-											<NavItem
-												to="/admin/users"
-												icon={Users}
-												label={t("nav.users")}
-											/>
-										) : null}
-										{canAccessGlobalAgents ? (
-											<NavItem
-												to="/admin/agents"
-												icon={Bot}
-												label={t("nav.agents")}
-											/>
-										) : null}
-										{canAccessServiceAccounts ? (
-											<NavItem
-												to="/admin/service-accounts"
-												icon={ServerCog}
-												label={t("nav.serviceAccounts")}
-											/>
-										) : null}
-										{canAccessPlugins ? (
-											<NavItem
-												to="/admin/plugins"
-												icon={Puzzle}
-												label={t("nav.plugins")}
-												exact
-											/>
-										) : null}
-										{canAccessSettings ? (
-											<NavItem
-												to="/admin/settings"
-												icon={Settings}
-												label={t("nav.settings")}
-											/>
-										) : null}
-										<NavItem
-											to="/admin/changelog"
-											icon={Sparkles}
-											label={t("nav.changelog")}
-										/>
-									</SidebarMenu>
-								</SidebarGroupContent>
-							</SidebarGroup>
-						) : null}
-						{/* Plugin-contributed admin pages get their own sidebar section,
-						   separate from core workspace administration. */}
-						{showPluginsSection ? (
-							<CollapsibleSidebarGroup
-								storageKey="paca:sidebar-admin-plugins-collapsed"
-								label={t("nav.plugins")}
-							>
-								<SidebarMenu>
-									<PluginAdminPages navItems={adminPluginNavItems} />
-								</SidebarMenu>
-							</CollapsibleSidebarGroup>
-						) : null}
 					</>
 				)}
 			</SidebarContent>
