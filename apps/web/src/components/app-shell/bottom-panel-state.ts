@@ -1,7 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
-import type { AgentConversation } from "@/lib/agent-api";
 import { globalConversationsQueryOptions } from "@/lib/agent-api";
 import type { ViewportBand } from "@/lib/breakpoints";
 
@@ -29,16 +28,13 @@ export function isPanelAvailable(band: ViewportBand): boolean {
  * loading or when the endpoint is unavailable.
  */
 export function useRunningConversationCount(): number {
-	const { data } = useQuery({
-		...globalConversationsQueryOptions({ statuses: ["queued", "running"] }),
-		select: (result: { pages: { items: AgentConversation[] }[] }) =>
-			result.pages
-				.flatMap((page) => page.items)
-				.filter((conversation) =>
-					RUNNING_STATUSES.includes(conversation.status),
-				).length,
-	});
-	return data ?? 0;
+	const { data } = useInfiniteQuery(
+		globalConversationsQueryOptions({ statuses: ["queued", "running"] }),
+	);
+	const items = data?.pages.flatMap((page) => page.items) ?? [];
+	return items.filter((conversation) =>
+		RUNNING_STATUSES.includes(conversation.status),
+	).length;
 }
 
 /** Translation helper re-exported so components that only need the panel

@@ -434,8 +434,8 @@
 			"colorsLabel": "Couleur principale",
 			"colorsDescription": "Choisissez une couleur d’accent pour les boutons et les éléments mis en avant de l’application ; elle s’adapte automatiquement au mode clair et au mode sombre.",
 			"colorPresets": {
-				"green": "Vert",
 				"blue": "Bleu",
+				"green": "Vert",
 				"teal": "Sarcelle",
 				"indigo": "Indigo",
 				"purple": "Violet",

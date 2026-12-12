@@ -9,26 +9,12 @@ import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import type { AvatarResult } from "@/lib/avatar-api";
+import { COLOR_PRESETS } from "@/lib/branding-presets";
 import {
 	brandingQueryOptions,
 	setBrandingQueryData,
 	updateSettings,
 } from "@/lib/settings-api";
-
-// A curated set of light/dark accent-color pairs, rather than a free-form
-// color picker — keeps every option pre-vetted for contrast (foreground
-// text color is still auto-computed at render time, see branding-effects.tsx)
-// and avoids admins landing on something illegible.
-const COLOR_PRESETS = [
-	{ key: "green", light: "#5a9e1c", dark: "#9ed957" },
-	{ key: "blue", light: "#2563eb", dark: "#60a5fa" },
-	{ key: "teal", light: "#0d9488", dark: "#2dd4bf" },
-	{ key: "indigo", light: "#4f46e5", dark: "#818cf8" },
-	{ key: "purple", light: "#7c3aed", dark: "#a78bfa" },
-	{ key: "pink", light: "#db2777", dark: "#f472b6" },
-	{ key: "red", light: "#dc2626", dark: "#f87171" },
-	{ key: "orange", light: "#ea580c", dark: "#fb923c" },
-] as const;
 
 export function BrandingSettings() {
 	const { t } = useTranslation("admin");

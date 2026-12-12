@@ -26,122 +26,114 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-	/* ── High-Contrast Minimalism: light ─────────────────────────── */
-	--sea-ink: #111111;
-	--sea-ink-soft: #666666;
-	--lagoon: #5e8f18;
-	--lagoon-deep: #426410;
-	--palm: #9ed957;
-	--sand: #ffffff;
-	--foam: #ffffff;
-	--surface: rgba(255, 255, 255, 0.97);
-	--surface-strong: rgba(255, 255, 255, 1);
-	--line: rgba(0, 0, 0, 0.08);
-	--inset-glint: rgba(255, 255, 255, 1);
-	--kicker: #5a9e1c;
+	/* ── Blue brand theme: light ────────────────────────────────────
+	 * Near-white surfaces, near-black text, blue accent. The palette is a
+	 * cool grey family (a faint blue tint in the neutrals), so surfaces read
+	 * as one system with the accent rather than a grey app with blue
+	 * buttons. Every text pair meets AA body-text contrast at this root. */
+	--sea-ink: #111827;
+	--sea-ink-soft: #52607a;
+	--lagoon: #1d4ed8;
+	--lagoon-deep: #1e40af;
+	--palm: #2563eb;
+	--line: rgba(15, 23, 42, 0.09);
+	--kicker: #1d4ed8;
 	--bg-base: #ffffff;
 	--header-bg: rgba(255, 255, 255, 0.94);
 	--chip-bg: rgba(255, 255, 255, 0.98);
-	--chip-line: rgba(0, 0, 0, 0.12);
-	--link-bg-hover: rgba(248, 255, 236, 0.9);
-	--hero-a: rgba(158, 217, 87, 0.09);
-	--hero-b: rgba(158, 217, 87, 0.05);
+	--chip-line: rgba(15, 23, 42, 0.12);
 
 	--background: #ffffff;
-	--foreground: #111111;
+	--foreground: #111827;
 	--card: #ffffff;
-	--card-foreground: #111111;
+	--card-foreground: #111827;
 	--popover: #ffffff;
-	--popover-foreground: #111111;
-	--primary: #5a9e1c;
+	--popover-foreground: #111827;
+	--primary: #2563eb;
 	--primary-foreground: #ffffff;
-	--secondary: #f0f0f0;
-	--secondary-foreground: #111111;
-	--muted: #f5f5f5;
-	--muted-foreground: #5f5f5f;
-	--accent: #f0f0f0;
-	--accent-foreground: #111111;
+	--secondary: #eef2f7;
+	--secondary-foreground: #111827;
+	--muted: #f4f6fa;
+	--muted-foreground: #52607a;
+	--accent: #eef2f7;
+	--accent-foreground: #111827;
 	--destructive: oklch(0.577 0.245 27.325);
 	--destructive-foreground: oklch(0.577 0.245 27.325);
 	--success: oklch(0.527 0.154 150.069);
 	--warning: oklch(0.555 0.163 48.998);
 	--info: oklch(0.488 0.243 264.376);
-	--border: #c8c8c8;
-	--input: #c8c8c8;
-	--ring: #5a9e1c;
+	--border: #cdd5e1;
+	--input: #cdd5e1;
+	--ring: #2563eb;
 	--chart-1: oklch(0.646 0.222 41.116);
 	--chart-2: oklch(0.6 0.118 184.704);
 	--chart-3: oklch(0.398 0.07 227.392);
 	--chart-4: oklch(0.828 0.189 84.429);
 	--chart-5: oklch(0.769 0.188 70.08);
 	--radius: 0.5rem;
-	--sidebar: #ffffff;
-	--sidebar-foreground: #111111;
-	--sidebar-primary: #5a9e1c;
+	--sidebar: #f7f9fc;
+	--sidebar-foreground: #111827;
+	--sidebar-primary: #2563eb;
 	--sidebar-primary-foreground: #ffffff;
-	--sidebar-accent: #f0f0f0;
-	--sidebar-accent-foreground: #111111;
-	--sidebar-border: #dedede;
-	--sidebar-ring: #5a9e1c;
+	--sidebar-accent: #eef2f7;
+	--sidebar-accent-foreground: #111827;
+	--sidebar-border: #dbe2ea;
+	--sidebar-ring: #2563eb;
 }
 
 .dark {
-	/* ── High-Contrast Minimalism: dark ──────────────────────────── */
-	--sea-ink: #f0f0f0;
-	--sea-ink-soft: #888888;
-	--lagoon: #9ed957;
-	--lagoon-deep: #b5e575;
-	--palm: #9ed957;
-	--sand: #0a0a0a;
-	--foam: #0a0a0a;
-	--surface: rgba(10, 10, 10, 0.85);
-	--surface-strong: rgba(10, 10, 10, 0.95);
-	--line: rgba(255, 255, 255, 0.07);
-	--inset-glint: rgba(255, 255, 255, 0.04);
-	--kicker: #9ed957;
-	--bg-base: #0a0a0a;
-	--header-bg: rgba(10, 10, 10, 0.9);
-	--chip-bg: rgba(17, 17, 17, 0.92);
-	--chip-line: rgba(255, 255, 255, 0.1);
-	--link-bg-hover: rgba(20, 35, 5, 0.9);
-	--hero-a: rgba(158, 217, 87, 0.08);
-	--hero-b: rgba(158, 217, 87, 0.04);
+	/* ── Blue brand theme: dark ─────────────────────────────────────
+	 * A deep blue-black ground with cool-grey borders and a light blue
+	 * accent. The cold background is part of the identity (ADR-0003), not
+	 * a neutral grey with a blue button on top. Every text pair meets AA
+	 * body-text contrast at this root too. */
+	--sea-ink: #e6ecf5;
+	--sea-ink-soft: #94a3b8;
+	--lagoon: #93c5fd;
+	--lagoon-deep: #bfdbfe;
+	--palm: #60a5fa;
+	--line: rgba(148, 163, 184, 0.12);
+	--kicker: #93c5fd;
+	--bg-base: #0a0f1a;
+	--header-bg: rgba(10, 15, 26, 0.9);
+	--chip-bg: rgba(17, 26, 43, 0.92);
+	--chip-line: rgba(148, 163, 184, 0.14);
 
-	--background: #0a0a0a;
-	--foreground: #f0f0f0;
-	--card: #111111;
-	--card-foreground: #f0f0f0;
-	--popover: #111111;
-	--popover-foreground: #f0f0f0;
-	--primary: #9ed957;
-	--primary-foreground: #0a0a0a;
-	--secondary: #1e1e1e;
-	--secondary-foreground: #f0f0f0;
-	--muted: #1a1a1a;
-	--muted-foreground: #a0a0a0;
-	--accent: #1e1e1e;
-	--accent-foreground: #f0f0f0;
+	--background: #0a0f1a;
+	--foreground: #e6ecf5;
+	--card: #101a2b;
+	--card-foreground: #e6ecf5;
+	--popover: #101a2b;
+	--popover-foreground: #e6ecf5;
+	--primary: #60a5fa;
+	--primary-foreground: #0a0f1a;
+	--secondary: #16233a;
+	--secondary-foreground: #e6ecf5;
+	--muted: #131f33;
+	--muted-foreground: #94a3b8;
+	--accent: #16233a;
+	--accent-foreground: #e6ecf5;
 	--destructive: oklch(0.396 0.141 25.723);
 	--destructive-foreground: oklch(0.637 0.237 25.331);
 	--success: oklch(0.792 0.209 151.711);
 	--warning: oklch(0.828 0.189 84.429);
 	--info: oklch(0.707 0.165 254.624);
-	--border: #3a3a3a;
-	--input: #3a3a3a;
-	--ring: #9ed957;
+	--border: #243247;
+	--input: #243247;
+	--ring: #60a5fa;
 	--chart-1: oklch(0.488 0.243 264.376);
 	--chart-2: oklch(0.696 0.17 162.48);
 	--chart-3: oklch(0.769 0.188 70.08);
 	--chart-4: oklch(0.627 0.265 303.9);
 	--chart-5: oklch(0.645 0.246 16.439);
-	--sidebar: #0a0a0a;
-	--sidebar-foreground: #f0f0f0;
-	--sidebar-primary: #9ed957;
-	--sidebar-primary-foreground: #0a0a0a;
-	--sidebar-accent: #1a1a1a;
-	--sidebar-accent-foreground: #f0f0f0;
-	--sidebar-border: #2a2a2a;
-	--sidebar-ring: #9ed957;
+	--sidebar: #0c1220;
+	--sidebar-foreground: #dfe7f2;
+	--sidebar-primary: #60a5fa;
+	--sidebar-primary-foreground: #0a0f1a;
+	--sidebar-accent: #16233a;
+	--sidebar-accent-foreground: #dfe7f2;
+	--sidebar-border: #1d2a40;
+	--sidebar-ring: #60a5fa;
 }
 
 /*
@@ -333,7 +325,7 @@ html[lang="ka"] {
 
 .island-shell {
 	border: 1px solid var(--line);
-	background: var(--surface-strong);
+	background: var(--card);
 	box-shadow:
 		0 1px 3px rgba(0, 0, 0, 0.07),
 		0 1px 2px rgba(0, 0, 0, 0.04);
@@ -346,7 +338,7 @@ html[lang="ka"] {
 }
 
 .feature-card {
-	background: var(--surface);
+	background: var(--card);
 	box-shadow:
 		0 1px 3px rgba(0, 0, 0, 0.06),
 		0 1px 2px rgba(0, 0, 0, 0.04);
@@ -354,7 +346,7 @@ html[lang="ka"] {
 
 .feature-card:hover {
 	transform: translateY(-1px);
-	border-color: rgba(158, 217, 87, 0.4);
+	border-color: color-mix(in oklab, var(--primary) 40%, transparent);
 	box-shadow:
 		0 4px 12px rgba(0, 0, 0, 0.08),
 		0 1px 3px rgba(0, 0, 0, 0.04);
@@ -375,7 +367,7 @@ a {
 	text-transform: uppercase;
 	font-weight: 800;
 	font-size: 0.69rem;
-	color: var(--kicker); /* lime accent */
+	color: var(--kicker); /* blue accent */
 }
 
 .nav-link {
@@ -393,7 +385,7 @@ a {
 	height: 2px;
 	transform: scaleX(0);
 	transform-origin: left;
-	background: var(--palm); /* solid lime indicator */
+	background: var(--palm); /* solid accent indicator */
 	transition: transform 170ms ease;
 }
 
@@ -474,7 +466,7 @@ a {
 	}
 }
 
-/* BlockNote dark-mode theme — aligned with the High-Contrast Minimalism dark palette */
+/* BlockNote dark-mode theme — aligned with the blue brand theme's dark palette */
 .dark .bn-root[data-color-scheme="dark"] {
 	/* Editor canvas */
 	--bn-colors-editor-text: #f0f0f0;
@@ -492,9 +484,9 @@ a {
 	--bn-colors-hovered-text: #f0f0f0;
 	--bn-colors-hovered-background: #1e1e1e;
 
-	/* Selected state — lime accent */
-	--bn-colors-selected-text: #0a0a0a;
-	--bn-colors-selected-background: #9ed957;
+	/* Selected state — brand accent */
+	--bn-colors-selected-text: var(--primary-foreground);
+	--bn-colors-selected-background: var(--primary);
 
 	/* Disabled state */
 	--bn-colors-disabled-text: #555555;

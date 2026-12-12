@@ -23,16 +23,48 @@ export function rgbToHex([r, g, b]: [number, number, number]): string {
 	return `#${[r, g, b].map((c) => clamp(c).toString(16).padStart(2, "0")).join("")}`;
 }
 
-/** Picks the same near-black/white pair index.css already hardcodes for
- * --primary-foreground (#0a0a0a / #ffffff) via a standard perceived-
- * brightness threshold, so admin-set colors keep readable button/icon text
- * without the admin having to pick a foreground color themselves. */
+// The two foregrounds an admin accent may take: the palette's deep ground
+// and white. White is the default (a missing/invalid accent is treated as a
+// dark one).
+const DARK_FOREGROUND = "#0a0f1a";
+const LIGHT_FOREGROUND = "#ffffff";
+
+function linearChannel(channel: number): number {
+	const c = channel / 255;
+	return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+}
+
+function relativeLuminance([r, g, b]: [number, number, number]): number {
+	return (
+		0.2126 * linearChannel(r) +
+		0.7152 * linearChannel(g) +
+		0.0722 * linearChannel(b)
+	);
+}
+
+function contrastRatio(a: number, b: number): number {
+	const [hi, lo] = a > b ? [a, b] : [b, a];
+	return (hi + 0.05) / (lo + 0.05);
+}
+
+/** Picks the foreground (deep ground or white) that actually contrasts
+ *  better with an admin-set accent — a WCAG contrast comparison rather than a
+ *  brightness threshold, so mid-tone accents (teal, orange) keep readable
+ *  button/icon text too. The near-black is the palette's own deep ground so
+ *  it sits in the blue theme rather than a stale pure black. */
 export function foregroundFor(hex: string): string {
 	const rgb = hexToRgb(hex);
-	if (!rgb) return "#ffffff";
-	const [r, g, b] = rgb;
-	const brightness = (r * 299 + g * 587 + b * 114) / 1000;
-	return brightness > 150 ? "#0a0a0a" : "#ffffff";
+	if (!rgb) return LIGHT_FOREGROUND;
+	const accentLuminance = relativeLuminance(rgb);
+	const withDark = contrastRatio(
+		accentLuminance,
+		relativeLuminance([0x0a, 0x0f, 0x1a]),
+	);
+	const withLight = contrastRatio(
+		accentLuminance,
+		relativeLuminance([255, 255, 255]),
+	);
+	return withDark >= withLight ? DARK_FOREGROUND : LIGHT_FOREGROUND;
 }
 
 /** Darkens hex toward black by `amount` (0-1) — used for --lagoon-deep, a

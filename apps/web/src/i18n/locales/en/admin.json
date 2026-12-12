@@ -434,8 +434,8 @@
 			"colorsLabel": "Primary Color",
 			"colorsDescription": "Choose an accent color used for buttons and highlights across the app — automatically adjusted for light and dark mode.",
 			"colorPresets": {
-				"green": "Green",
 				"blue": "Blue",
+				"green": "Green",
 				"teal": "Teal",
 				"indigo": "Indigo",
 				"purple": "Purple",
