@@ -139,5 +139,9 @@
 		"files": "文件",
 		"project": "当前项目",
 		"admin": "管理"
+	},
+	"bottomPanel": {
+		"label": "智能体对话",
+		"collapse": "折叠"
 	}
 }

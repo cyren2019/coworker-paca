@@ -139,5 +139,9 @@
 		"files": "Tệp",
 		"project": "Dự án hiện tại",
 		"admin": "Quản trị"
+	},
+	"bottomPanel": {
+		"label": "Hội thoại của agent",
+		"collapse": "Thu gọn"
 	}
 }

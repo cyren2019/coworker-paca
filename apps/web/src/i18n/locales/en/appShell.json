@@ -139,5 +139,9 @@
 		"files": "Files",
 		"project": "Current project",
 		"admin": "Administration"
+	},
+	"bottomPanel": {
+		"label": "Agent conversations",
+		"collapse": "Collapse"
 	}
 }

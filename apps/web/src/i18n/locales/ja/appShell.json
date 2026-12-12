@@ -139,5 +139,9 @@
 		"files": "ファイル",
 		"project": "現在のプロジェクト",
 		"admin": "管理"
+	},
+	"bottomPanel": {
+		"label": "エージェントの会話",
+		"collapse": "折りたたむ"
 	}
 }

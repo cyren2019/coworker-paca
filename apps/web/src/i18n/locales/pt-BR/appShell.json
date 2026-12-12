@@ -139,5 +139,9 @@
 		"files": "Arquivos",
 		"project": "Projeto atual",
 		"admin": "Administração"
+	},
+	"bottomPanel": {
+		"label": "Conversas de agentes",
+		"collapse": "Recolher"
 	}
 }

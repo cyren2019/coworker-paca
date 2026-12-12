@@ -139,5 +139,9 @@
 		"files": "파일",
 		"project": "현재 프로젝트",
 		"admin": "관리"
+	},
+	"bottomPanel": {
+		"label": "에이전트 대화",
+		"collapse": "접기"
 	}
 }
