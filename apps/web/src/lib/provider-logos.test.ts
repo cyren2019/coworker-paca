@@ -54,6 +54,17 @@ describe("resolveAvatarSrc", () => {
 		expect(resolveAvatarSrc("service_account", null)).toBeUndefined();
 		expect(resolveAvatarSrc("human", null)).toBeUndefined();
 	});
+
+	it("shows pi's brand mark but not one for dsh, which has no mapped asset", () => {
+		expect(
+			resolveAvatarSrc("agent", null, { agentType: "acp", acpProvider: "pi" }),
+		).toBe("/provider-logos/pi.svg");
+		// No dsh asset exists on disk, so it must fall back to the Paca mark
+		// rather than pointing at a path that 404s.
+		expect(
+			resolveAvatarSrc("agent", null, { agentType: "acp", acpProvider: "dsh" }),
+		).toBeUndefined();
+	});
 });
 
 describe("avatar adapters", () => {
