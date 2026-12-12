@@ -324,7 +324,7 @@ func (s *Service) CreateAgent(ctx context.Context, projectID uuid.UUID, in agent
 		if !agentdom.ValidACPProviders[in.ACPProvider] {
 			return nil, agentdom.ErrACPProviderInvalid
 		}
-		if in.ACPProvider == agentdom.ACPProviderCustom && len(in.ACPCommand) == 0 {
+		if agentdom.ACPProviderRequiresCommand(in.ACPProvider) && len(in.ACPCommand) == 0 {
 			return nil, agentdom.ErrACPCommandRequired
 		}
 		if err := rejectLLMOnlyFields(llmOnlyFields{in.SystemPrompt, in.GitCommitterName, in.GitCommitterEmail}); err != nil {
@@ -557,7 +557,7 @@ func (s *Service) UpdateAgent(ctx context.Context, projectID, agentID uuid.UUID,
 				return nil, err
 			}
 		}
-		if a.ACPProvider != nil && *a.ACPProvider == agentdom.ACPProviderCustom && len(a.ACPCommand) == 0 {
+		if a.ACPProvider != nil && agentdom.ACPProviderRequiresCommand(*a.ACPProvider) && len(a.ACPCommand) == 0 {
 			return nil, agentdom.ErrACPCommandRequired
 		}
 	}
@@ -807,7 +807,7 @@ func (s *Service) CreateGlobalAgent(ctx context.Context, in agentdom.CreateGloba
 		if !agentdom.ValidACPProviders[in.ACPProvider] {
 			return nil, agentdom.ErrACPProviderInvalid
 		}
-		if in.ACPProvider == agentdom.ACPProviderCustom && len(in.ACPCommand) == 0 {
+		if agentdom.ACPProviderRequiresCommand(in.ACPProvider) && len(in.ACPCommand) == 0 {
 			return nil, agentdom.ErrACPCommandRequired
 		}
 		if err := rejectLLMOnlyFields(llmOnlyFields{in.SystemPrompt, in.GitCommitterName, in.GitCommitterEmail}); err != nil {
@@ -954,7 +954,7 @@ func (s *Service) UpdateGlobalAgent(ctx context.Context, agentID uuid.UUID, in a
 				return nil, err
 			}
 		}
-		if a.ACPProvider != nil && *a.ACPProvider == agentdom.ACPProviderCustom && len(a.ACPCommand) == 0 {
+		if a.ACPProvider != nil && agentdom.ACPProviderRequiresCommand(*a.ACPProvider) && len(a.ACPCommand) == 0 {
 			return nil, agentdom.ErrACPCommandRequired
 		}
 	}
