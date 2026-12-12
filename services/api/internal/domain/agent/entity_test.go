@@ -91,3 +91,40 @@ func TestValidateContextItems_TitleLimitCountsCharacters(t *testing.T) {
 		t.Errorf("expected an error for a %d-character title", MaxContextItemTitleLength+1)
 	}
 }
+
+// The allowed acp_provider set and the "requires an explicit command" set are
+// the single source the create/update service paths consult, and the error
+// message is what tells a caller which values are valid. They must name the
+// harnesses this release adds, and only dsh (not pi) requires a command.
+func TestValidACPProvidersIncludesPiAndDsh(t *testing.T) {
+	for _, provider := range []string{ACPProviderPi, ACPProviderDsh} {
+		if !ValidACPProviders[provider] {
+			t.Errorf("ValidACPProviders[%q] = false, want true", provider)
+		}
+		if !strings.Contains(ErrACPProviderInvalid.Error(), provider) {
+			t.Errorf("ErrACPProviderInvalid = %q, want it to name %q", ErrACPProviderInvalid, provider)
+		}
+	}
+	for _, provider := range []string{ACPProviderClaudeCode, ACPProviderCodex, ACPProviderGeminiCLI, ACPProviderGoose, ACPProviderOpenCode, ACPProviderCustom} {
+		if !ValidACPProviders[provider] {
+			t.Errorf("ValidACPProviders[%q] = false, want the existing values unchanged", provider)
+		}
+	}
+	if ValidACPProviders["not-a-real-provider"] {
+		t.Error("ValidACPProviders accepts an unknown provider")
+	}
+}
+
+func TestACPProvidersRequiringCommand(t *testing.T) {
+	if !ACPProvidersRequiringCommand[ACPProviderDsh] {
+		t.Error("dsh must require an explicit acp_command")
+	}
+	if !ACPProvidersRequiringCommand[ACPProviderCustom] {
+		t.Error("custom must require an explicit acp_command")
+	}
+	for _, provider := range []string{ACPProviderClaudeCode, ACPProviderCodex, ACPProviderGeminiCLI, ACPProviderGoose, ACPProviderOpenCode, ACPProviderPi} {
+		if ACPProvidersRequiringCommand[provider] {
+			t.Errorf("%q resolves its own default command; it must not require one", provider)
+		}
+	}
+}

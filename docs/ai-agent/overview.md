@@ -97,6 +97,16 @@ Every agent has an `agent_type` of `llm` (default) or `acp`, fixed at creation. 
 
 `acp` exists for users who already have a coding CLI configured the way they want (auth, MCP servers, skills, git access) and would rather point Paca at that setup than duplicate it in a sandboxed container. See [api-design.md](api-design.md) for the full field-level split between the two types, and the bridge's own README for its local setup and auth model.
 
+### ACP providers
+
+An `acp` agent names one provider in `acp_provider`: `claude-code`, `codex`, `gemini-cli`, `goose`, `opencode`, `pi`, `dsh`, or `custom`. The bridge resolves a named provider's launch command itself, so only `custom` and `dsh` require the user to supply `acp_command`.
+
+- **pi** launches the `pi-acp` adapter (`npx -y pi-acp`), which spawns pi over stdio. pi itself must already be installed and configured on the user's machine — the adapter is only a shell around it. See the bridge README's pi section.
+- **dsh** (DeepSeek Harness) is **experimental**: its upstream ACP package is alpha and has no executable entry point we can verify, so it has no default command and the user must point `acp_command` at an entry point their installed version exposes. The experimental marker is presentation-only; it does not change validation.
+- **hermes** is out of scope: no ACP server is published for it, so supporting it would mean building and maintaining our own adapter. See [ADR-0001](../adr/0001-harnesses-are-acp-providers.md).
+
+Built-in providers — including pi and dsh — are not injected with Paca's MCP servers or skills; that configuration stays with the user's own CLI, per ADR-0001.
+
 ---
 
 ## Trigger Model

@@ -1,5 +1,5 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_LLM_MODEL } from "@/lib/agent-api";
@@ -822,5 +822,103 @@ describe("CreateAgentDialog — description", () => {
 		await user.type(descriptionField(), "My own words");
 		await user.click(preset("QA Engineer"));
 		expect(descriptionField()).toHaveValue("My own words");
+	});
+});
+
+// ---------------------------------------------------------------------------
+// ACP providers: pi and dsh
+// ---------------------------------------------------------------------------
+//
+// pi is a first-class provider whose adapter the bridge resolves itself, but
+// pi itself must be installed on the user's machine. dsh is registered but
+// experimental: its upstream ACP support is alpha and there is no default
+// launch command, so the form requires one.
+
+describe("CreateAgentDialog — the pi and dsh ACP providers", () => {
+	async function openAcpProviderSelect(
+		user: ReturnType<typeof userEvent.setup>,
+	) {
+		await chooseAcpAndName(user);
+		await user.click(button(/continue/i));
+		await user.click(screen.getByRole("combobox", { name: "Provider" }));
+		return screen.findByRole("listbox");
+	}
+
+	const pickProvider = async (
+		user: ReturnType<typeof userEvent.setup>,
+		name: RegExp | string,
+	) => {
+		const list = await openAcpProviderSelect(user);
+		await user.click(within(list).getByRole("option", { name }));
+	};
+
+	it("offers pi and dsh beside the existing providers", async () => {
+		const user = userEvent.setup();
+		renderDialog({});
+		const list = await openAcpProviderSelect(user);
+
+		for (const name of [
+			/^Claude Code$/,
+			/^Codex$/,
+			/^Gemini CLI$/,
+			/^Goose$/,
+			/^OpenCode$/,
+			/^pi$/,
+			/^dsh/,
+			/^Custom…$/,
+		]) {
+			expect(within(list).getByRole("option", { name })).toBeInTheDocument();
+		}
+	});
+
+	it("marks dsh as experimental, in the list and once chosen", async () => {
+		const user = userEvent.setup();
+		renderDialog({});
+		const list = await openAcpProviderSelect(user);
+		expect(
+			within(list).getByRole("option", { name: /^dsh/ }),
+		).toHaveTextContent(/experimental/i);
+
+		await user.click(within(list).getByRole("option", { name: /^dsh/ }));
+		expect(
+			screen.getByTestId("acp-provider-experimental"),
+		).toHaveTextContent("Experimental");
+	});
+
+	it("says pi must already be installed on the machine", async () => {
+		const user = userEvent.setup();
+		renderDialog({});
+		await pickProvider(user, /^pi$/);
+
+		expect(
+			screen.getByText(/pi must already be installed/i),
+		).toBeInTheDocument();
+	});
+
+	it("requires a command for dsh before the agent can be created", async () => {
+		const user = userEvent.setup();
+		renderDialog({});
+		await pickProvider(user, /^dsh/);
+
+		// The command field is offered, and the create button stays disabled
+		// until it has a value — the user points at whichever entry point
+		// their installed dsh exposes.
+		const command = screen.getByLabelText("Command");
+		expect(button(/create agent/i)).toBeDisabled();
+		expect(
+			screen.getByText(/upstream ACP support is alpha/i),
+		).toBeInTheDocument();
+
+		await user.type(command, "dsh acp");
+		expect(button(/create agent/i)).toBeEnabled();
+	});
+
+	it("does not ask pi for a command", async () => {
+		const user = userEvent.setup();
+		renderDialog({});
+		await pickProvider(user, /^pi$/);
+
+		expect(screen.queryByLabelText("Command")).not.toBeInTheDocument();
+		expect(button(/create agent/i)).toBeEnabled();
 	});
 });

@@ -56,15 +56,16 @@ type Agent struct {
 	LLMModel        string
 	LLMAPIKeySecret string // reference to secrets store entry
 	LLMBaseURL      string
-	// ACPProvider is one of claude-code | codex | gemini-cli | goose | opencode | custom;
-	// nil for llm-type agents.
+	// ACPProvider is one of claude-code | codex | gemini-cli | goose |
+	// opencode | pi | dsh | custom; nil for llm-type agents. See
+	// ValidACPProviders.
 	ACPProvider *string
 	// ACPCommand is the command + args used to launch the ACP server. Only
-	// meaningful (and required) when ACPProvider == "custom" — the other
-	// built-in providers resolve a default command themselves: claude-code /
-	// codex / gemini-cli via the OpenHands SDK's own provider registry, goose
-	// via a small local override in apps/acp-bridge's runner.py (the SDK's
-	// registry doesn't know about goose).
+	// meaningful when ACPProviderRequiresCommand (see
+	// ACPProvidersRequiringCommand: "custom" and "dsh"), where it is
+	// required. Every other named provider resolves a default command in
+	// apps/acp-bridge's provider registry (claude-code / codex / gemini-cli
+	// via npx, goose / opencode / pi directly).
 	ACPCommand []string
 	// ACPModel/ACPEffort optionally pin the model and reasoning effort the
 	// ACP agent runs with; empty means the provider's own default. Only
@@ -226,17 +227,49 @@ const (
 	ACPProviderGeminiCLI  = "gemini-cli"
 	ACPProviderGoose      = "goose"
 	ACPProviderOpenCode   = "opencode"
-	ACPProviderCustom     = "custom"
+	// ACPProviderPi is the pi coding agent, reached through its published
+	// pi-acp adapter. apps/acp-bridge resolves its launch command itself.
+	ACPProviderPi = "pi"
+	// ACPProviderDsh is the DeepSeek Harness, marked experimental: its
+	// upstream ACP package is an alpha library with no executable entry
+	// point, so — like custom — it has no bridge default command and
+	// requires an explicit acp_command. The experimental marker is
+	// presentation-only (see the web provider list); it does not change
+	// validation.
+	ACPProviderDsh    = "dsh"
+	ACPProviderCustom = "custom"
 )
 
-// ValidACPProviders is the set of allowed acp_provider values.
+// ValidACPProviders is the set of allowed acp_provider values. Keep in sync
+// with the ck_agents_acp_provider check constraint (the latest re-declaration
+// is the migration adding pi/dsh) and apps/acp-bridge's own provider
+// registry.
 var ValidACPProviders = map[string]bool{
 	ACPProviderClaudeCode: true,
 	ACPProviderCodex:      true,
 	ACPProviderGeminiCLI:  true,
 	ACPProviderGoose:      true,
 	ACPProviderOpenCode:   true,
+	ACPProviderPi:         true,
+	ACPProviderDsh:        true,
 	ACPProviderCustom:     true,
+}
+
+// ACPProvidersRequiringCommand is the set of acp_provider values that have no
+// default launch command in apps/acp-bridge and so require an explicit
+// acp_command: "custom" (an unknown server) and "dsh" (a named provider whose
+// upstream ships no executable). Every other named provider resolves its own
+// default command in the bridge.
+var ACPProvidersRequiringCommand = map[string]bool{
+	ACPProviderCustom: true,
+	ACPProviderDsh:    true,
+}
+
+// ACPProviderRequiresCommand reports whether acpProvider needs an explicit
+// acp_command. The single source for the create/update service paths; the
+// web dialog mirrors it (acpProviderRequiresCommand in lib/agent-api.ts).
+func ACPProviderRequiresCommand(acpProvider string) bool {
+	return ACPProvidersRequiringCommand[acpProvider]
 }
 
 // CLIProvider values — see Agent.CLIProvider's doc comment. Deliberately a
