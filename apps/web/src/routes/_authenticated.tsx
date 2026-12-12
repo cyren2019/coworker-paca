@@ -12,7 +12,6 @@ import { useTranslation } from "react-i18next";
 
 import { ActivityBar } from "@/components/app-shell/activity-bar";
 import { AppSidebar } from "@/components/app-shell/app-sidebar";
-import { BottomPanelConversations } from "@/components/app-shell/bottom-panel-conversations";
 import {
 	BOTTOM_PANEL_OPEN_KEY,
 	resolveConversationPresentation,
@@ -53,6 +52,15 @@ import { cn } from "@/lib/utils";
 const GlobalAIChatFloat = lazy(() =>
 	import("@/components/projects/ai-chat-float-global").then((m) => ({
 		default: m.GlobalAIChatFloat,
+	})),
+);
+
+// Same reasoning as the float above: the Bottom Panel starts closed, and most
+// loads never open it, so its conversation surface (which pulls in the chat
+// thread and the agent/conversation stack) stays out of the entry chunk.
+const BottomPanelConversations = lazy(() =>
+	import("@/components/app-shell/bottom-panel-conversations").then((m) => ({
+		default: m.BottomPanelConversations,
 	})),
 );
 
@@ -223,7 +231,11 @@ function AuthenticatedLayout() {
 							<AppSidebar embedded={!isNarrow} sidebarPane={sidebarPane} />
 						}
 						statusBar={<StatusBar />}
-						panel={<BottomPanelConversations projectId={panelProjectId} />}
+						panel={
+							<Suspense fallback={null}>
+								<BottomPanelConversations projectId={panelProjectId} />
+							</Suspense>
+						}
 						panelOpen={canShowPanel && panelOpen}
 						panelPane={panelPane}
 						onTogglePanel={() => setPanelOpen(!panelOpen)}
