@@ -30,9 +30,7 @@ export function isPanelAvailable(band: ViewportBand): boolean {
  * invalidation the Conversations page uses. Degrades quietly to zero while
  * loading or when the endpoint is unavailable.
  */
-export function useRunningConversationCount(
-	projectId?: string | null,
-): number {
+export function useRunningConversationCount(projectId?: string | null): number {
 	// Inside a project, count that project's queued and running
 	// conversations; outside one, the caller's own global-chat ones. Both
 	// hooks are always called and gated by `enabled`, so the scope can
@@ -73,3 +71,14 @@ export function usePanelLabels() {
 
 /** Storage key for whether the Bottom Panel is open. */
 export const BOTTOM_PANEL_OPEN_KEY = "paca:bottom-panel-open";
+
+/** How the conversation surface is presented for a viewport band. The
+ *  narrow band uses the floating chat (today's behaviour); every wider band
+ *  uses the Bottom Panel, docked or overlaying the content. */
+export type ConversationPresentation = "float" | "panel";
+
+export function resolveConversationPresentation(
+	band: ViewportBand,
+): ConversationPresentation {
+	return band === "narrow" ? "float" : "panel";
+}

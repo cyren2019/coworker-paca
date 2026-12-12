@@ -172,6 +172,7 @@ function Sidebar({
 	side = "left",
 	variant = "sidebar",
 	collapsible = "offcanvas",
+	embedded = false,
 	className,
 	children,
 	dir,
@@ -180,9 +181,42 @@ function Sidebar({
 	side?: "left" | "right";
 	variant?: "sidebar" | "floating" | "inset";
 	collapsible?: "offcanvas" | "icon" | "none";
+	/** Lay the sidebar out in normal flow instead of pinning it to the
+	 *  viewport edge. The Workbench owns the surrounding frame (activity
+	 *  rail, content column, status bar), so its sidebar is a flex child
+	 *  there rather than a fixed overlay. */
+	embedded?: boolean;
 }) {
 	const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
 	const { t } = useTranslation("common");
+
+	if (embedded && !isMobile) {
+		const collapsed = state === "collapsed" && collapsible === "icon";
+		return (
+			<div
+				data-state={state}
+				data-collapsible={state === "collapsed" ? collapsible : ""}
+				data-variant={variant}
+				data-side={side}
+				data-slot="sidebar"
+				className={cn(
+					"group relative flex min-h-0 shrink-0 flex-col overflow-hidden bg-sidebar text-sidebar-foreground transition-[width] duration-200 ease-linear",
+					collapsed ? "w-(--sidebar-width-icon)" : "w-(--sidebar-width)",
+					"data-[side=left]:border-r data-[side=right]:border-l",
+					className,
+				)}
+				{...props}
+			>
+				<div
+					data-sidebar="sidebar"
+					data-slot="sidebar-inner"
+					className="flex size-full min-h-0 flex-col"
+				>
+					{children}
+				</div>
+			</div>
+		);
+	}
 
 	if (collapsible === "none") {
 		return (

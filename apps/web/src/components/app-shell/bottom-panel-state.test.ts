@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { isPanelAvailable, resolvePanelPlacement } from "./bottom-panel-state";
+import {
+	isPanelAvailable,
+	resolveConversationPresentation,
+	resolvePanelPlacement,
+} from "./bottom-panel-state";
 
 describe("resolvePanelPlacement", () => {
 	it("docks the panel on wide viewports only", () => {
@@ -20,5 +24,16 @@ describe("isPanelAvailable", () => {
 
 	it("is absent on the narrow band, where the floating chat applies", () => {
 		expect(isPanelAvailable("narrow")).toBe(false);
+	});
+});
+
+describe("resolveConversationPresentation", () => {
+	it("keeps the floating chat on the narrow band", () => {
+		expect(resolveConversationPresentation("narrow")).toBe("float");
+	});
+
+	it("uses the bottom panel from the middle band up", () => {
+		expect(resolveConversationPresentation("medium")).toBe("panel");
+		expect(resolveConversationPresentation("wide")).toBe("panel");
 	});
 });

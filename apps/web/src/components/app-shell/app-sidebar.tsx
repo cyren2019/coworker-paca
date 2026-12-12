@@ -2312,7 +2312,10 @@ function AdminSidebarSection({
 }
 
 // ── App Sidebar ────────────────────────────────────────────────────────────────
-export function AppSidebar() {
+/** The Workbench's Primary Sidebar. `embedded` lays it out in normal flow
+ *  inside the workbench frame (the default desktop presentation); the narrow
+ *  band still renders it as the mobile sheet regardless. */
+export function AppSidebar({ embedded = false }: { embedded?: boolean } = {}) {
 	const { t } = useTranslation("appShell");
 	const { t: tShared } = useTranslation("shared");
 	const { state: sidebarState, isMobile } = useSidebar();
@@ -2383,7 +2386,7 @@ export function AppSidebar() {
 			: GLOBAL_SECTION_ORDER[area];
 
 	return (
-		<Sidebar collapsible="icon">
+		<Sidebar collapsible="icon" embedded={embedded}>
 			<SidebarHeader>
 				<SidebarMenu>
 					<SidebarMenuItem>
