@@ -31,8 +31,8 @@ const THEME_MODES: readonly {
  */
 export function StatusBar() {
 	const connected = useRealtimeConnected();
-	const running = useRunningConversationCount();
 	const { projectId } = useParams({ strict: false });
+	const running = useRunningConversationCount(projectId);
 
 	return (
 		<footer

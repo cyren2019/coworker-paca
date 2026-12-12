@@ -1,7 +1,10 @@
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
-import { globalConversationsQueryOptions } from "@/lib/agent-api";
+import {
+	activeConversationsQueryOptions,
+	globalConversationsQueryOptions,
+} from "@/lib/agent-api";
 import type { ViewportBand } from "@/lib/breakpoints";
 
 const RUNNING_STATUSES: readonly string[] = ["queued", "running"];
@@ -27,11 +30,30 @@ export function isPanelAvailable(band: ViewportBand): boolean {
  * invalidation the Conversations page uses. Degrades quietly to zero while
  * loading or when the endpoint is unavailable.
  */
-export function useRunningConversationCount(): number {
-	const { data } = useInfiniteQuery(
-		globalConversationsQueryOptions({ statuses: ["queued", "running"] }),
-	);
-	const items = data?.pages.flatMap((page) => page.items) ?? [];
+export function useRunningConversationCount(
+	projectId?: string | null,
+): number {
+	// Inside a project, count that project's queued and running
+	// conversations; outside one, the caller's own global-chat ones. Both
+	// hooks are always called and gated by `enabled`, so the scope can
+	// change on navigation without breaking the hooks order.
+	const project = useQuery({
+		...activeConversationsQueryOptions(projectId ?? ""),
+		enabled: !!projectId,
+	});
+	const global = useInfiniteQuery({
+		...globalConversationsQueryOptions({ statuses: ["queued", "running"] }),
+		enabled: !projectId,
+	});
+
+	if (projectId) {
+		return (
+			project.data?.items.filter((conversation) =>
+				RUNNING_STATUSES.includes(conversation.status),
+			).length ?? 0
+		);
+	}
+	const items = global.data?.pages.flatMap((page) => page.items) ?? [];
 	return items.filter((conversation) =>
 		RUNNING_STATUSES.includes(conversation.status),
 	).length;
