@@ -144,7 +144,11 @@
 		"label": "에이전트 대화",
 		"collapse": "접기",
 		"expand": "펼치기",
-		"openConversations": "대화 열기"
+		"openConversations": "대화 열기",
+		"conversations": "대화",
+		"newConversation": "새 대화",
+		"untitledConversation": "제목 없는 대화",
+		"noConversations": "아직 대화가 없습니다"
 	},
 	"statusBar": {
 		"connected": "연결됨",

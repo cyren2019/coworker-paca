@@ -144,7 +144,11 @@
 		"label": "エージェントの会話",
 		"collapse": "折りたたむ",
 		"expand": "展開",
-		"openConversations": "会話を開く"
+		"openConversations": "会話を開く",
+		"conversations": "会話",
+		"newConversation": "新しい会話",
+		"untitledConversation": "無題の会話",
+		"noConversations": "まだ会話がありません"
 	},
 	"statusBar": {
 		"connected": "接続中",

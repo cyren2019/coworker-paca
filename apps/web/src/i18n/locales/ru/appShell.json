@@ -144,7 +144,11 @@
 		"label": "Беседы агентов",
 		"collapse": "Свернуть",
 		"expand": "Развернуть",
-		"openConversations": "Открыть беседы"
+		"openConversations": "Открыть беседы",
+		"conversations": "Беседы",
+		"newConversation": "Новая беседа",
+		"untitledConversation": "Беседа без названия",
+		"noConversations": "Пока нет бесед"
 	},
 	"statusBar": {
 		"connected": "Подключено",

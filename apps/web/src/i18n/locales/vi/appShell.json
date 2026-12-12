@@ -144,7 +144,11 @@
 		"label": "Hội thoại của agent",
 		"collapse": "Thu gọn",
 		"expand": "Mở rộng",
-		"openConversations": "Mở hội thoại"
+		"openConversations": "Mở hội thoại",
+		"conversations": "Hội thoại",
+		"newConversation": "Hội thoại mới",
+		"untitledConversation": "Hội thoại chưa đặt tên",
+		"noConversations": "Chưa có hội thoại nào"
 	},
 	"statusBar": {
 		"connected": "Đã kết nối",

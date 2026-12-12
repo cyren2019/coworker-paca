@@ -144,7 +144,11 @@
 		"label": "Agent conversations",
 		"collapse": "Collapse",
 		"expand": "Expand",
-		"openConversations": "Open conversations"
+		"openConversations": "Open conversations",
+		"conversations": "Conversations",
+		"newConversation": "New conversation",
+		"untitledConversation": "Untitled conversation",
+		"noConversations": "No conversations yet"
 	},
 	"statusBar": {
 		"connected": "Connected",

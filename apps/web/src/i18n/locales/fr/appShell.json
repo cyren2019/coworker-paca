@@ -144,7 +144,11 @@
 		"label": "Conversations d'agents",
 		"collapse": "Réduire",
 		"expand": "Développer",
-		"openConversations": "Ouvrir les conversations"
+		"openConversations": "Ouvrir les conversations",
+		"conversations": "Conversations",
+		"newConversation": "Nouvelle conversation",
+		"untitledConversation": "Conversation sans titre",
+		"noConversations": "Aucune conversation pour le moment"
 	},
 	"statusBar": {
 		"connected": "Connecté",

@@ -144,7 +144,11 @@
 		"label": "აგენტის საუბრები",
 		"collapse": "ჩაკეცვა",
 		"expand": "გაშლა",
-		"openConversations": "საუბრების გახსნა"
+		"openConversations": "საუბრების გახსნა",
+		"conversations": "საუბრები",
+		"newConversation": "ახალი საუბარი",
+		"untitledConversation": "უსათაურო საუბარი",
+		"noConversations": "საუბრები ჯერ არ არის"
 	},
 	"statusBar": {
 		"connected": "დაკავშირებულია",
