@@ -83,9 +83,11 @@ export function WorkbenchLayout({
 					)}
 				</div>
 			</div>
-			<div data-testid="workbench-status-bar" className="shrink-0">
-				{statusBar}
-			</div>
+			{!narrow && (
+				<div data-testid="workbench-status-bar" className="shrink-0">
+					{statusBar}
+				</div>
+			)}
 		</div>
 	);
 }

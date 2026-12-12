@@ -64,10 +64,13 @@ describe("WorkbenchLayout", () => {
 		).not.toBeInTheDocument();
 	});
 
-	it("does not render a separate activity bar column on the narrow band", () => {
+	it("keeps today's chrome off the narrow band", () => {
 		renderLayout({ band: "narrow" });
 		expect(
 			screen.queryByTestId("workbench-activity-bar"),
+		).not.toBeInTheDocument();
+		expect(
+			screen.queryByTestId("workbench-status-bar"),
 		).not.toBeInTheDocument();
 	});
 });

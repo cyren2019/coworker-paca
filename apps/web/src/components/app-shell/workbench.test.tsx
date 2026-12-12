@@ -132,4 +132,12 @@ describe("authenticated workbench", () => {
 		const { queryByTestId } = renderWorkbench();
 		expect(queryByTestId("workbench-bottom-panel")).toBeNull();
 	});
+
+	it("keeps today's presentation on the narrow band", () => {
+		mocks.band = "narrow";
+		const { queryByTestId, getByTestId } = renderWorkbench();
+		expect(queryByTestId("workbench-activity-bar")).toBeNull();
+		expect(queryByTestId("status-bar")).toBeNull();
+		expect(getByTestId("routed")).toBeInTheDocument();
+	});
 });
