@@ -221,6 +221,12 @@ body {
 	color: var(--foreground);
 	font-family: var(--font-sans);
 	background: var(--background);
+	/* Background/foreground cross-fade when the theme flips, and the
+	 * Workbench's chrome (sidebar, panel, status bar) eases with it. The
+	 * reduced-motion block at the end of this file collapses it. */
+	transition:
+		background-color 180ms ease,
+		color 180ms ease;
 	overflow-x: hidden;
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
