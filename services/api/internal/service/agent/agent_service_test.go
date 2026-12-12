@@ -1052,6 +1052,38 @@ func TestUpdateAgent_ACPAgentRejectsLLMOnlyFields(t *testing.T) {
 	assert.NoError(t, err)
 }
 
+func TestUpdateAgent_ACPDshRequiresCommand(t *testing.T) {
+	projectID := uuid.New()
+	agentID := uuid.New()
+	provider := agentdom.ACPProviderClaudeCode
+	agent := &agentdom.Agent{
+		ID:          agentID,
+		ProjectID:   projectID,
+		AgentType:   agentdom.AgentTypeACP,
+		ACPProvider: &provider,
+	}
+	repo := &mockAgentRepo{
+		findAgentByID: func(_ context.Context, _ uuid.UUID) (*agentdom.Agent, error) { return agent, nil },
+		updateAgent:   func(_ context.Context, _ *agentdom.Agent) error { return nil },
+	}
+	svc := New(repo, &mockProjectRepo{}, nil, &mockPluginRepo{})
+
+	dsh := agentdom.ACPProviderDsh
+	_, err := svc.UpdateAgent(context.Background(), projectID, agentID, agentdom.UpdateAgentInput{
+		ACPProvider: &dsh,
+	})
+	assert.ErrorIs(t, err, agentdom.ErrACPCommandRequired)
+
+	cmd := []string{"dsh", "acp"}
+	result, err := svc.UpdateAgent(context.Background(), projectID, agentID, agentdom.UpdateAgentInput{
+		ACPProvider: &dsh,
+		ACPCommand:  cmd,
+	})
+	assert.NoError(t, err)
+	assert.Equal(t, agentdom.ACPProviderDsh, *result.ACPProvider)
+	assert.Equal(t, cmd, result.ACPCommand)
+}
+
 func TestCreateAgent_ACPRejectsLLMOnlyFields(t *testing.T) {
 	svc := New(&mockAgentRepo{}, &mockProjectRepo{}, nil, &mockPluginRepo{})
 	_, err := svc.CreateAgent(context.Background(), uuid.New(), agentdom.CreateAgentInput{
@@ -3615,6 +3647,93 @@ func TestCreateAgent_ACPOpenCodeProviderSuccess(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, agentdom.ACPProviderOpenCode, *result.ACPProvider)
 	assert.Empty(t, result.ACPCommand)
+}
+
+func TestCreateAgent_ACPPiProviderSuccess(t *testing.T) {
+	projectID := uuid.New()
+	projectRoleID := uuid.New()
+
+	repo := &mockAgentRepo{
+		findAgentByHandle: func(_ context.Context, _ uuid.UUID, _ string) (*agentdom.Agent, error) {
+			return nil, agentdom.ErrAgentNotFound
+		},
+		createAgentWithMembership: func(_ context.Context, _ *agentdom.Agent, _ uuid.UUID, _, _ uuid.UUID) error {
+			return nil
+		},
+	}
+	svc := New(repo, projectRepoWithRole(projectID), nil, &mockPluginRepo{})
+
+	// pi is a built-in provider: apps/acp-bridge resolves the pi-acp adapter
+	// itself, so no acp_command is required from the caller.
+	result, err := svc.CreateAgent(context.Background(), projectID, agentdom.CreateAgentInput{
+		Name:        "pi Agent",
+		Handle:      "pi-agent",
+		AgentType:   agentdom.AgentTypeACP,
+		ACPProvider: agentdom.ACPProviderPi,
+		RoleIDs:     []uuid.UUID{projectRoleID},
+	})
+
+	assert.NoError(t, err)
+	assert.Equal(t, agentdom.ACPProviderPi, *result.ACPProvider)
+	assert.Empty(t, result.ACPCommand)
+}
+
+func TestCreateAgent_ACPDshProviderRequiresCommand(t *testing.T) {
+	projectID := uuid.New()
+	projectRoleID := uuid.New()
+
+	repo := &mockAgentRepo{
+		findAgentByHandle: func(_ context.Context, _ uuid.UUID, _ string) (*agentdom.Agent, error) {
+			return nil, agentdom.ErrAgentNotFound
+		},
+		createAgentWithMembership: func(_ context.Context, _ *agentdom.Agent, _ uuid.UUID, _, _ uuid.UUID) error {
+			return nil
+		},
+	}
+	svc := New(repo, projectRepoWithRole(projectID), nil, &mockPluginRepo{})
+
+	// dsh is a named provider with no default launch command: like custom, it
+	// requires an explicit one.
+	_, err := svc.CreateAgent(context.Background(), projectID, agentdom.CreateAgentInput{
+		Name:        "dsh Agent",
+		Handle:      "dsh-agent",
+		AgentType:   agentdom.AgentTypeACP,
+		ACPProvider: agentdom.ACPProviderDsh,
+		RoleIDs:     []uuid.UUID{projectRoleID},
+	})
+	assert.ErrorIs(t, err, agentdom.ErrACPCommandRequired)
+
+	result, err := svc.CreateAgent(context.Background(), projectID, agentdom.CreateAgentInput{
+		Name:        "dsh Agent",
+		Handle:      "dsh-agent",
+		AgentType:   agentdom.AgentTypeACP,
+		ACPProvider: agentdom.ACPProviderDsh,
+		ACPCommand:  []string{"dsh", "acp"},
+		RoleIDs:     []uuid.UUID{projectRoleID},
+	})
+	assert.NoError(t, err)
+	assert.Equal(t, agentdom.ACPProviderDsh, *result.ACPProvider)
+	assert.Equal(t, []string{"dsh", "acp"}, result.ACPCommand)
+}
+
+func TestCreateAgent_UnknownACPProviderRejected(t *testing.T) {
+	projectID := uuid.New()
+
+	repo := &mockAgentRepo{
+		findAgentByHandle: func(_ context.Context, _ uuid.UUID, _ string) (*agentdom.Agent, error) {
+			return nil, agentdom.ErrAgentNotFound
+		},
+	}
+	svc := New(repo, projectRepoWithRole(projectID), nil, &mockPluginRepo{})
+
+	_, err := svc.CreateAgent(context.Background(), projectID, agentdom.CreateAgentInput{
+		Name:        "Unknown Provider Agent",
+		Handle:      "unknown-provider-agent",
+		AgentType:   agentdom.AgentTypeACP,
+		ACPProvider: "not-a-real-provider",
+	})
+
+	assert.ErrorIs(t, err, agentdom.ErrACPProviderInvalid)
 }
 
 func TestCreateAgent_ACPRejectsSystemPromptAndGitCommitterFields(t *testing.T) {

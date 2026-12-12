@@ -24,6 +24,12 @@ type info struct {
 	// individually (which happens unconditionally regardless of mode, so
 	// nothing hangs either way).
 	permissionMode string
+	// experimental marks a provider whose upstream support is not yet
+	// settled (currently only dsh, whose ACP package is an alpha library).
+	// It is presentation metadata only: it never changes resolution or
+	// validation, and Paca's UI shows its own copy of the same marker —
+	// see Experimental.
+	experimental bool
 }
 
 // registry mirrors ACP_PROVIDERS in the OpenHands SDK reference
@@ -57,18 +63,34 @@ var registry = map[string]info{
 	"opencode": {
 		defaultCommand: []string{"opencode", "acp"},
 	},
+	// pi-acp is a published executable adapter (npm `pi-acp`) that speaks ACP
+	// over stdio and spawns the user's own installed `pi` binary. Paca resolves
+	// its default command here; the user still has to install and configure pi
+	// themselves (see the create-agent dialog's hint and the bridge README).
+	"pi": {
+		defaultCommand: []string{"npx", "-y", "pi-acp@0.0.36"},
+	},
+	// dsh (DeepSeek Harness) has an alpha ACP library upstream
+	// (@deepseek-ai/dsh-acp-app) but no executable entry point we can verify,
+	// so — exactly like "custom" — it has no default command and requires an
+	// explicit one from the caller. It stays a distinct named value so the UI
+	// can present it as experimental.
+	"dsh": {
+		experimental: true,
+	},
 }
 
 // ResolveCommand returns the subprocess argv to launch for acpProvider,
 // mirroring the old bridge's resolve_acp_command precedence exactly:
 //   - a named built-in's default command always wins, even over an
 //     explicitly supplied one (a named provider is a promise about which
-//     CLI is running; only "custom" lets the caller override that)
-//   - "custom" (or any provider not in the registry) requires an explicit
-//     command and returns it verbatim
+//     CLI is running; only "custom" — or a named provider with no default,
+//     like "dsh" — lets the caller supply it)
+//   - "custom", "dsh", or any provider not in the registry requires an
+//     explicit command and returns it verbatim
 //   - an empty/unset acpProvider with no explicit command is an error
 func ResolveCommand(acpProvider string, explicit []string) ([]string, error) {
-	if p, ok := registry[acpProvider]; ok {
+	if p, ok := registry[acpProvider]; ok && len(p.defaultCommand) > 0 {
 		return append([]string(nil), p.defaultCommand...), nil
 	}
 	if len(explicit) == 0 {
@@ -97,4 +119,12 @@ func ModelEnv(acpProvider, model string) []string {
 // regardless.
 func PermissionMode(acpProvider string) string {
 	return registry[acpProvider].permissionMode
+}
+
+// Experimental reports whether acpProvider is marked experimental — its
+// upstream support is not yet settled (see info.experimental). Presentation
+// metadata only: it never affects command resolution, permission handling or
+// validation. Unknown providers are not experimental.
+func Experimental(acpProvider string) bool {
+	return registry[acpProvider].experimental
 }

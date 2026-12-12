@@ -270,6 +270,10 @@ function providerLabel(
 			return t("agents.createDialog.acpProviderGoose");
 		case "opencode":
 			return t("agents.createDialog.acpProviderOpenCode");
+		case "pi":
+			return t("agents.createDialog.acpProviderPi");
+		case "dsh":
+			return t("agents.createDialog.acpProviderDsh");
 		case "custom":
 			return t("agents.acpSetup.customProviderLabel");
 		default:
