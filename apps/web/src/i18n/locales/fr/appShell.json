@@ -145,5 +145,14 @@
 		"collapse": "Réduire",
 		"expand": "Développer",
 		"openConversations": "Ouvrir les conversations"
+	},
+	"statusBar": {
+		"connected": "Connecté",
+		"disconnected": "Déconnecté",
+		"reconnect": "Reconnecter",
+		"project": "Projet : {{name}}",
+		"running_one": "{{count}} conversation en cours",
+		"running_other": "{{count}} conversations en cours",
+		"version": "Version"
 	}
 }

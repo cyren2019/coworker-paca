@@ -145,5 +145,14 @@
 		"collapse": "ჩაკეცვა",
 		"expand": "გაშლა",
 		"openConversations": "საუბრების გახსნა"
+	},
+	"statusBar": {
+		"connected": "დაკავშირებულია",
+		"disconnected": "გათიშულია",
+		"reconnect": "ხელახლა დაკავშირება",
+		"project": "პროექტი: {{name}}",
+		"running_one": "{{count}} საუბარი მიდის",
+		"running_other": "{{count}} საუბარი მიდის",
+		"version": "ვერსია"
 	}
 }

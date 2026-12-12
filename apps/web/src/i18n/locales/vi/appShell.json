@@ -145,5 +145,14 @@
 		"collapse": "Thu gọn",
 		"expand": "Mở rộng",
 		"openConversations": "Mở hội thoại"
+	},
+	"statusBar": {
+		"connected": "Đã kết nối",
+		"disconnected": "Mất kết nối",
+		"reconnect": "Kết nối lại",
+		"project": "Dự án: {{name}}",
+		"running_one": "{{count}} hội thoại đang chạy",
+		"running_other": "{{count}} hội thoại đang chạy",
+		"version": "Phiên bản"
 	}
 }

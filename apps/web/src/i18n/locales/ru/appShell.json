@@ -145,5 +145,14 @@
 		"collapse": "Свернуть",
 		"expand": "Развернуть",
 		"openConversations": "Открыть беседы"
+	},
+	"statusBar": {
+		"connected": "Подключено",
+		"disconnected": "Отключено",
+		"reconnect": "Переподключить",
+		"project": "Проект: {{name}}",
+		"running_one": "Выполняется бесед: {{count}}",
+		"running_other": "Выполняется бесед: {{count}}",
+		"version": "Версия"
 	}
 }

@@ -145,5 +145,14 @@
 		"collapse": "折りたたむ",
 		"expand": "展開",
 		"openConversations": "会話を開く"
+	},
+	"statusBar": {
+		"connected": "接続中",
+		"disconnected": "切断",
+		"reconnect": "再接続",
+		"project": "プロジェクト: {{name}}",
+		"running_one": "{{count}} 件の会話を実行中",
+		"running_other": "{{count}} 件の会話を実行中",
+		"version": "バージョン"
 	}
 }
