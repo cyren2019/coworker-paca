@@ -4,13 +4,14 @@ import {
 	ADMIN_DESTINATIONS,
 	GLOBAL_SECTION_ORDER,
 	PREVIOUSLY_REACHABLE_GLOBAL_PATHS,
+	resolveAdminDestinations,
 	resolveAdminEntryPath,
 	resolveRailActivities,
 	resolveWorkbenchArea,
 } from "./workbench-navigation";
 
-const allowAll = () => true;
-const allowNone = () => false;
+const allowAll = (_action: string) => true;
+const allowNone = (_action: string) => false;
 
 describe("resolveRailActivities", () => {
 	it("always offers Home, My work and Conversations", () => {
@@ -80,6 +81,12 @@ describe("resolveAdminEntryPath", () => {
 		expect(ADMIN_DESTINATIONS.some((d) => d.path === "/admin/changelog")).toBe(
 			true,
 		);
+		expect(resolveAdminDestinations((a) => a === "users:read")).toContain(
+			"/admin/changelog",
+		);
+		expect(resolveAdminDestinations(allowNone)).not.toContain(
+			"/admin/changelog",
+		);
 	});
 });
 
@@ -95,9 +102,7 @@ describe("navigation parity", () => {
 				projectId: "proj-1",
 			}).map((item) => item.to),
 		);
-		const admin = new Set(
-			ADMIN_DESTINATIONS.filter((d) => allowAll(d.action)).map((d) => d.path),
-		);
+		const admin = new Set(resolveAdminDestinations(allowAll));
 		const files = new Set([
 			"/files",
 			"/files/recent",

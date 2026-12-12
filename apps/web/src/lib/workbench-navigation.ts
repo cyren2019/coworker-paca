@@ -11,7 +11,13 @@ export interface RailActivity {
 	/** Route the Activity Bar item navigates to. */
 	to: string;
 	/** Translation key for the item's label/tooltip (appShell namespace). */
-	labelKey: string;
+	labelKey:
+		| "activityBar.home"
+		| "activityBar.myWork"
+		| "activityBar.conversations"
+		| "activityBar.files"
+		| "activityBar.project"
+		| "activityBar.admin";
 }
 
 const WORKSPACE_ACTIVITIES: readonly RailActivity[] = [
@@ -31,7 +37,14 @@ const WORKSPACE_ACTIVITIES: readonly RailActivity[] = [
  */
 export interface AdminDestination {
 	path: string;
-	labelKey: string;
+	labelKey:
+		| "nav.globalRoles"
+		| "nav.users"
+		| "nav.agents"
+		| "nav.serviceAccounts"
+		| "nav.plugins"
+		| "nav.settings"
+		| "nav.changelog";
 	/** Any one of these actions makes the page reachable. */
 	actions: readonly string[];
 }
@@ -92,18 +105,31 @@ function canReachAdminDestination(
 	);
 }
 
+/** Whether the principal can reach any administration page at all. */
+export function canReachAdministration(hasAction: HasAction): boolean {
+	return ADMIN_DESTINATIONS.some((d) => canReachAdminDestination(d, hasAction));
+}
+
+/** The administration pages the principal can reach, in list order. Pages
+ *  that need no specific action (What's New) are reachable exactly when the
+ *  principal can reach administration at all — the same rule the old sidebar
+ *  applied when it rendered the whole section. */
+export function resolveAdminDestinations(hasAction: HasAction): string[] {
+	if (!canReachAdministration(hasAction)) return [];
+	return ADMIN_DESTINATIONS.filter(
+		(d) => d.actions.length === 0 || canReachAdminDestination(d, hasAction),
+	).map((d) => d.path);
+}
+
 /** The admin page the rail's Administration entry opens: the first reachable
- *  destination in list order, or null when administration is out of reach. */
+ *  destination on a permission-gated page, or null when administration is
+ *  out of reach. What's New never drives the entry (it is not the reason the
+ *  section appears). */
 export function resolveAdminEntryPath(hasAction: HasAction): string | null {
 	const destination = ADMIN_DESTINATIONS.find((d) =>
 		canReachAdminDestination(d, hasAction),
 	);
 	return destination?.path ?? null;
-}
-
-/** Whether the principal can reach any administration page at all. */
-export function canReachAdministration(hasAction: HasAction): boolean {
-	return ADMIN_DESTINATIONS.some((d) => canReachAdminDestination(d, hasAction));
 }
 
 /**
