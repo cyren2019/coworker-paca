@@ -4,6 +4,7 @@ import {
 	createFileRoute,
 	Outlet,
 	redirect,
+	useParams,
 	useRouterState,
 } from "@tanstack/react-router";
 import { type CSSProperties, lazy, Suspense, useEffect } from "react";
@@ -100,6 +101,9 @@ function AuthenticatedLayout() {
 	const queryClient = useQueryClient();
 	const { data: user } = useQuery(currentUserQueryOptions);
 	const pathname = useRouterState({ select: (s) => s.location.pathname });
+	// Mirrors AppSidebar/useDocumentTitle: read the active project id from
+	// whatever route is mounted instead of parsing the pathname.
+	const { projectId: routeProjectId } = useParams({ strict: false });
 	const sidebarPane = usePaneWidth(SIDEBAR_PANE);
 	const band = useViewportBand();
 	// The narrow band keeps today's presentation: the single mobile sidebar
@@ -130,9 +134,7 @@ function AuthenticatedLayout() {
 	// The Bottom Panel holds agent conversations above the narrow band. It is
 	// hidden on the Conversations page itself, which already owns the full
 	// conversation UI.
-	const panelProjectId = onProjectRoute
-		? (pathname.match(PROJECT_ROUTE_RE)?.[0].replace("/projects/", "") ?? null)
-		: null;
+	const panelProjectId = onProjectRoute ? (routeProjectId ?? null) : null;
 	const canShowPanel =
 		presentation === "panel" &&
 		!!user &&
