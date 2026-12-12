@@ -37,12 +37,12 @@ export function StatusBar() {
 	return (
 		<footer
 			data-testid="status-bar"
-			className="flex h-7 items-center gap-4 border-t border-border/60 bg-sidebar px-3 text-xs text-muted-foreground"
+			className="flex h-7 min-w-0 items-center gap-4 overflow-hidden border-t border-border/60 bg-sidebar px-3 text-xs text-muted-foreground"
 		>
 			<ConnectionItem connected={connected} />
 			{projectId ? <ProjectItem projectId={projectId} /> : null}
 			<RunningItem count={running} />
-			<div className="ml-auto flex items-center gap-4">
+			<div className="ml-auto flex shrink-0 items-center gap-4">
 				<ThemeItem />
 				<VersionItem />
 			</div>
@@ -90,7 +90,7 @@ function ProjectItem({ projectId }: { projectId: string }) {
 	return (
 		<span
 			data-testid="status-project"
-			className="truncate"
+			className="hidden truncate sm:inline"
 			title={t("statusBar.project", { name: project.name })}
 		>
 			{t("statusBar.project", { name: project.name })}
@@ -144,7 +144,11 @@ function VersionItem() {
 	const { data } = useQuery(versionQueryOptions());
 	if (!data?.current) return null;
 	return (
-		<span data-testid="status-version" title={t("statusBar.version")}>
+		<span
+			data-testid="status-version"
+			className="hidden sm:inline"
+			title={t("statusBar.version")}
+		>
 			v{data.current}
 		</span>
 	);

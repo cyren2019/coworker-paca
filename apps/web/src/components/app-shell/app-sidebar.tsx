@@ -2210,7 +2210,10 @@ function ThemeSwitcher() {
 			</SidebarMenu>
 
 			{/* Expanded: segmented 3-way control */}
-			<div className="flex items-center justify-between px-2 py-1.5 group-data-[collapsible=icon]:hidden">
+			<div
+				data-testid="sidebar-theme"
+				className="flex items-center justify-between px-2 py-1.5 group-data-[collapsible=icon]:hidden"
+			>
 				<span className="text-xs font-medium text-sidebar-foreground/60 tracking-wide">
 					{t("theme.label")}
 				</span>

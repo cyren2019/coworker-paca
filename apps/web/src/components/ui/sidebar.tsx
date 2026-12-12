@@ -194,13 +194,14 @@ function Sidebar({
 		const collapsed = state === "collapsed" && collapsible === "icon";
 		return (
 			<div
+				data-testid="primary-sidebar"
 				data-state={state}
 				data-collapsible={state === "collapsed" ? collapsible : ""}
 				data-variant={variant}
 				data-side={side}
 				data-slot="sidebar"
 				className={cn(
-					"group relative flex min-h-0 shrink-0 flex-col overflow-hidden bg-sidebar text-sidebar-foreground transition-[width] duration-200 ease-linear",
+					"group relative flex min-h-0 shrink-0 flex-col overflow-visible bg-sidebar text-sidebar-foreground transition-[width] duration-200 ease-linear",
 					collapsed ? "w-(--sidebar-width-icon)" : "w-(--sidebar-width)",
 					"data-[side=left]:border-r data-[side=right]:border-l",
 					className,
@@ -210,7 +211,7 @@ function Sidebar({
 				<div
 					data-sidebar="sidebar"
 					data-slot="sidebar-inner"
-					className="flex size-full min-h-0 flex-col"
+					className="flex size-full min-h-0 flex-col overflow-hidden"
 				>
 					{children}
 				</div>
@@ -238,6 +239,7 @@ function Sidebar({
 			<Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
 				<SheetContent
 					dir={dir}
+					data-testid="primary-sidebar"
 					data-sidebar="sidebar"
 					data-slot="sidebar"
 					data-mobile="true"
@@ -262,6 +264,7 @@ function Sidebar({
 	return (
 		<div
 			className="group peer hidden text-sidebar-foreground md:block"
+			data-testid="primary-sidebar"
 			data-state={state}
 			data-collapsible={state === "collapsed" ? collapsible : ""}
 			data-variant={variant}
