@@ -103,21 +103,19 @@ func TestResolvePiUsesDefaultCommand(t *testing.T) {
 	}
 }
 
-func TestResolveDshRequiresExplicitCommand(t *testing.T) {
-	// dsh's ACP package is a library with no executable entry point, so its
-	// registry entry deliberately has no default command — exactly like
-	// "custom", the caller must supply one.
-	if _, err := ResolveCommand("dsh", nil); err == nil {
-		t.Fatal("expected an error for dsh with no explicit command")
-	}
-
-	cmd, err := ResolveCommand("dsh", []string{"dsh", "acp"})
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	want := []string{"dsh", "acp"}
-	if !reflect.DeepEqual(cmd, want) {
-		t.Fatalf("command = %v, want %v", cmd, want)
+func TestResolveDshUsesPinnedDefaultCommand(t *testing.T) {
+	// dsh publishes a `dsh` binary and documents `dsh --profile acp` as its
+	// ACP stdio server (ADR-0005), so it resolves a pinned default like every
+	// other named provider — an explicit command never wins.
+	want := []string{"npx", "-y", "@deepseek-ai/dsh@0.2.2-rc.5", "--profile", "acp"}
+	for _, explicit := range [][]string{nil, {"should-be-ignored"}} {
+		cmd, err := ResolveCommand("dsh", explicit)
+		if err != nil {
+			t.Fatalf("ResolveCommand(dsh, %v): %v", explicit, err)
+		}
+		if !reflect.DeepEqual(cmd, want) {
+			t.Errorf("ResolveCommand(dsh, %v) = %v, want %v", explicit, cmd, want)
+		}
 	}
 }
 

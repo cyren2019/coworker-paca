@@ -10,6 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { useBranding } from "@/hooks/use-branding";
 import { useLoginForm } from "@/hooks/use-login-form";
 import { validatePassword, validateUsername } from "@/lib/auth-validation";
+import { resolveBrandName } from "@/lib/branding";
 import { loginOptionsQueryOptions } from "@/lib/mfa-api";
 import { publicSsoProvidersQueryOptions } from "@/lib/sso-api";
 import { cn } from "@/lib/utils";
@@ -104,7 +105,7 @@ export function LoginFormPanel({
 						className="h-auto w-8"
 					/>
 					<span className="text-base font-bold tracking-tight text-foreground">
-						{brandName ?? "paca"}
+						{resolveBrandName(brandName)}
 					</span>
 				</div>
 

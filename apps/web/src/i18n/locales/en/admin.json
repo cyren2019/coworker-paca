@@ -430,7 +430,7 @@
 		"general": {
 			"title": "General",
 			"brandNameLabel": "Brand Name",
-			"brandNamePlaceholder": "Paca",
+			"brandNamePlaceholder": "Coworker",
 			"colorsLabel": "Primary Color",
 			"colorsDescription": "Choose an accent color used for buttons and highlights across the app — automatically adjusted for light and dark mode.",
 			"colorPresets": {

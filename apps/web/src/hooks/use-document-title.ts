@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { DEFAULT_TITLE } from "@/components/app-shell/branding-effects";
 import { useBranding } from "@/hooks/use-branding";
+import { resolveBrandName } from "@/lib/branding";
 import { MAX_DISPLAYED_UNREAD_COUNT } from "@/lib/notification-api";
 import { projectQueryOptions } from "@/lib/project-api";
 
@@ -23,7 +23,7 @@ export function buildDocumentTitle(
 
 /**
  * Keeps the browser tab title in sync with the unread notification count
- * and, when inside a project, that project's name — e.g. "(3) Acme · Paca".
+ * and, when inside a project, that project's name — e.g. "(3) Acme · Coworker".
  * Mounted from NotificationBell, which already tracks unreadCount — so this
  * only fires for authenticated users, same as the bell itself.
  *
@@ -44,7 +44,7 @@ export function buildDocumentTitle(
  */
 export function useDocumentTitle(unreadCount: number): void {
 	const branding = useBranding();
-	const appTitle = branding?.brand_name || DEFAULT_TITLE;
+	const appTitle = resolveBrandName(branding?.brand_name);
 
 	const { projectId } = useParams({ strict: false });
 	const { data: project } = useQuery({

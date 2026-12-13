@@ -389,6 +389,14 @@ func TestRenderPayload_TruncatesLongBodies(t *testing.T) {
 	}
 }
 
+func TestRenderPayload_DefaultsTitleToTheBrandName(t *testing.T) {
+	n := notificationdom.Notification{Type: notificationdom.NotificationTypeAutomation, Message: "Due soon"}
+	p := RenderPayload(&n)
+	if p.Title != "Coworker" {
+		t.Fatalf("title = %q, want Coworker when no project names the notification", p.Title)
+	}
+}
+
 // --- Do Not Disturb ---------------------------------------------------------
 
 var noon = time.Date(2026, 11, 23, 12, 0, 0, 0, time.UTC)

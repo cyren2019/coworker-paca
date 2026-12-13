@@ -436,7 +436,7 @@
 		"general": {
 			"title": "Общие",
 			"brandNameLabel": "Название бренда",
-			"brandNamePlaceholder": "Paca",
+			"brandNamePlaceholder": "Coworker",
 			"colorsLabel": "Основной цвет",
 			"colorsDescription": "Выберите акцентный цвет для кнопок и выделений в приложении — он автоматически подстраивается под светлую и тёмную тему.",
 			"colorPresets": {

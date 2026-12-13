@@ -6,8 +6,10 @@ import LanguageToggle from "@/components/LanguageToggle";
 import { ChangePasswordForm } from "@/components/profile/ChangePasswordForm";
 import ThemeToggle from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
+import { useBranding } from "@/hooks/use-branding";
 import { isPasswordChangeRequired } from "@/lib/api-error";
 import { currentUserQueryOptions, logout } from "@/lib/auth-api";
+import { resolveBrandName } from "@/lib/branding";
 
 export const Route = createFileRoute("/change-password")({
 	beforeLoad: async ({ context: { queryClient } }) => {
@@ -47,6 +49,8 @@ function ChangePasswordPage() {
 	const { t } = useTranslation("auth");
 	const router = useRouter();
 	const queryClient = useQueryClient();
+	const branding = useBranding();
+	const brandName = resolveBrandName(branding?.brand_name);
 
 	const logoutMutation = useMutation({
 		mutationFn: logout,
@@ -101,7 +105,7 @@ function ChangePasswordPage() {
 										/>
 									</div>
 									<span className="text-xl font-bold tracking-tight text-white">
-										paca
+										{brandName}
 									</span>
 								</div>
 
@@ -156,7 +160,7 @@ function ChangePasswordPage() {
 										<KeyRound className="size-3.5 text-primary" />
 									</div>
 									<span className="text-sm font-bold tracking-tight text-foreground">
-										paca
+										{brandName}
 									</span>
 								</div>
 

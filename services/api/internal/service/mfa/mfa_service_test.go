@@ -286,6 +286,21 @@ func TestBeginRefusedWithoutEncryptionKey(t *testing.T) {
 	}
 }
 
+func TestBeginIssuerDefaultsToTheBrandName(t *testing.T) {
+	enc, err := secret.NewEncryptor(make([]byte, 32))
+	if err != nil {
+		t.Fatal(err)
+	}
+	svc := New(newMemStore(), enc, "")
+	_, uri, err := svc.Begin(context.Background(), admin())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(uri, "issuer=Coworker") {
+		t.Fatalf("provisioning URI = %q, want issuer=Coworker", uri)
+	}
+}
+
 func TestSetupRequired(t *testing.T) {
 	svc, st, clock := newSvc(t)
 	ctx := context.Background()

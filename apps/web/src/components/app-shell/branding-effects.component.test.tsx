@@ -85,6 +85,18 @@ describe("BrandingEffects", () => {
 		);
 	});
 
+	it("titles the document with the Coworker default when no brand is set", () => {
+		mocks.branding = {};
+		render(<BrandingEffects />);
+		expect(document.title).toBe("Coworker");
+	});
+
+	it("keeps an admin-configured brand name as the document title", () => {
+		mocks.branding = { brand_name: "Acme" };
+		render(<BrandingEffects />);
+		expect(document.title).toBe("Acme");
+	});
+
 	it("picks readable text for the configured accent", () => {
 		mocks.branding = {
 			primary_color_light: "#facc15",

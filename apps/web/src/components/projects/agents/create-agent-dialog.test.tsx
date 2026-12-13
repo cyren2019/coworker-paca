@@ -172,6 +172,56 @@ describe("CreateAgentDialog — agent type selector", () => {
 });
 
 // ---------------------------------------------------------------------------
+// ACP discoverability
+// ---------------------------------------------------------------------------
+//
+// The Provider CLI type covers only Goose's own CLI-provider set. pi, OpenCode
+// and dsh are ACP providers, so unless the type hints and the ACP section say
+// so, their absence from Provider CLI reads as "not supported".
+
+describe("CreateAgentDialog — which agent type carries pi, OpenCode and dsh", () => {
+	it("names OpenCode, pi, and dsh in the ACP type hint", () => {
+		renderDialog({ projectId: "proj-1" });
+
+		const acpCard = screen.getByText("ACP (local CLI)").closest("button");
+		expect(acpCard).not.toBeNull();
+		expect(acpCard).toHaveTextContent(/OpenCode/);
+		expect(acpCard).toHaveTextContent(/\bpi\b/);
+		expect(acpCard).toHaveTextContent(/\bdsh\b/);
+	});
+
+	it("says Provider CLI covers only Claude Code, Codex, Cursor and Gemini CLI, and points at ACP for the rest", () => {
+		renderDialog({ projectId: "proj-1" });
+
+		const providerCliCard = screen.getByText("Provider CLI").closest("button");
+		expect(providerCliCard).not.toBeNull();
+		// The CLIs it actually runs.
+		for (const cli of ["Claude Code", "Codex", "Cursor", "Gemini CLI"]) {
+			expect(providerCliCard).toHaveTextContent(cli);
+		}
+		// Where the others live instead.
+		expect(providerCliCard).toHaveTextContent(/ACP/);
+		expect(providerCliCard).toHaveTextContent(/OpenCode/);
+		expect(providerCliCard).toHaveTextContent(/\bpi\b/);
+		expect(providerCliCard).toHaveTextContent(/\bdsh\b/);
+	});
+
+	it("names the same harnesses in the ACP section guidance", async () => {
+		const user = userEvent.setup();
+		renderDialog({ projectId: "proj-1" });
+		await chooseAcpAndName(user);
+		await user.click(button(/continue/i));
+
+		const guidance = screen.getByText(
+			/Tools, MCP servers, and skills aren't configured here/,
+		);
+		expect(guidance).toHaveTextContent(/OpenCode/);
+		expect(guidance).toHaveTextContent(/\bpi\b/);
+		expect(guidance).toHaveTextContent(/\bdsh\b/);
+	});
+});
+
+// ---------------------------------------------------------------------------
 // Steps and roles
 // ---------------------------------------------------------------------------
 //
@@ -831,8 +881,9 @@ describe("CreateAgentDialog — description", () => {
 //
 // pi is a first-class provider whose adapter the bridge resolves itself, but
 // pi itself must be installed on the user's machine. dsh is registered but
-// experimental: its upstream ACP support is alpha and there is no default
-// launch command, so the form requires one.
+// experimental: its upstream ACP support is still an rc, and the bridge now
+// resolves a pinned default command for it (ADR-0005), so the form asks for
+// neither.
 
 describe("CreateAgentDialog — the pi and dsh ACP providers", () => {
 	async function openAcpProviderSelect(
@@ -895,22 +946,21 @@ describe("CreateAgentDialog — the pi and dsh ACP providers", () => {
 		).toBeInTheDocument();
 	});
 
-	it("requires a command for dsh before the agent can be created", async () => {
+	it("creates dsh without a command, keeping the Experimental tag", async () => {
 		const user = userEvent.setup();
 		renderDialog({});
 		await pickProvider(user, /^dsh/);
 
-		// The command field is offered, and the create button stays disabled
-		// until it has a value — the user points at whichever entry point
-		// their installed dsh exposes.
-		const command = screen.getByLabelText("Command");
-		expect(button(/create agent/i)).toBeDisabled();
-		expect(
-			screen.getByText(/upstream ACP support is alpha/i),
-		).toBeInTheDocument();
-
-		await user.type(command, "dsh acp");
+		// The bridge resolves a pinned default command for dsh (ADR-0005), so
+		// there is no command field and the create button is enabled at once.
+		expect(screen.queryByLabelText("Command")).not.toBeInTheDocument();
 		expect(button(/create agent/i)).toBeEnabled();
+		expect(screen.getByTestId("acp-provider-experimental")).toHaveTextContent(
+			"Experimental",
+		);
+		expect(
+			screen.getByText(/upstream ACP support is still a release candidate/i),
+		).toBeInTheDocument();
 	});
 
 	it("does not ask pi for a command", async () => {

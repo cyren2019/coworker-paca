@@ -1,13 +1,10 @@
 import { useEffect } from "react";
 import { useBranding } from "@/hooks/use-branding";
 import { useThemeMode } from "@/hooks/use-theme-mode";
+import { resolveBrandName } from "@/lib/branding";
 
 const FAVICON_LINK_ID = "app-favicon";
 const DEFAULT_FAVICON_HREF = "/favicon.ico";
-// Exported so useDocumentTitle (see hooks/use-document-title.ts) can prefix
-// the same base title with an unread count/project name without hardcoding
-// it a second time.
-export const DEFAULT_TITLE = "Paca";
 
 // Exported for unit testing (see branding-effects.test.ts) — otherwise only
 // used within this module.
@@ -149,11 +146,11 @@ export function BrandingEffects() {
 		}
 	}, [faviconUrl]);
 
-	const brandName = branding?.brand_name;
+	const title = resolveBrandName(branding?.brand_name);
 
 	useEffect(() => {
-		document.title = brandName || DEFAULT_TITLE;
-	}, [brandName]);
+		document.title = title;
+	}, [title]);
 
 	return null;
 }

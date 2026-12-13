@@ -106,6 +106,7 @@ import { useThemeMode } from "@/hooks/use-theme-mode";
 import { useViewportBand } from "@/hooks/use-viewport-band";
 import { ApiErrorCode, getApiErrorCode } from "@/lib/api-error";
 import { currentUserQueryOptions } from "@/lib/auth-api";
+import { resolveBrandName } from "@/lib/branding";
 import {
 	createDocument,
 	createFolder,
@@ -1259,7 +1260,7 @@ function ProjectSwitcher({
 	// Outside a project the switcher stands for the workspace, under its brand.
 	const label = currentProjectId
 		? (currentProject?.name ?? t("projectSwitcher.projects"))
-		: (branding?.brand_name ?? "paca");
+		: resolveBrandName(branding?.brand_name);
 
 	const { data: user } = useQuery(currentUserQueryOptions);
 
