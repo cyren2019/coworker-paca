@@ -39,7 +39,7 @@ Agents are assigned to sprints, pick up tasks from the board, write BDD specs, a
 
 | Area | Change |
 |---|---|
-| **ACP providers** | **pi** and **dsh** are first-class ACP providers, selectable beside Claude Code, Codex, Gemini CLI, Goose, and OpenCode. pi resolves its own `pi-acp` adapter; dsh is marked experimental and requires you to supply its launch command. See [ADR-0001](docs/adr/0001-harnesses-are-acp-providers.md). |
+| **ACP providers** | **pi** and **dsh** are first-class ACP providers, selectable beside Claude Code, Codex, Gemini CLI, Goose, and OpenCode. pi resolves its own `pi-acp` adapter; dsh resolves a pinned `npx -y @deepseek-ai/dsh@0.2.2-rc.5 --profile acp` default and stays marked experimental while upstream is still an rc. See [ADR-0005](docs/adr/0005-dsh-has-an-acp-entry-point.md). |
 | **Application shell** | The authenticated shell is a **Workbench**: an Activity Bar selecting the sidebar view, a collapsible Primary Sidebar, a Bottom Panel holding agent conversations, and a Status Bar. Deep links and routes are unchanged. See [ADR-0002](docs/adr/0002-vscode-style-workbench-shell.md). |
 | **Theme** | Blue accent in light and dark, cool-tinted neutral surfaces, and a blue default for the admin accent. See [ADR-0003](docs/adr/0003-blue-brand-theme.md). |
 | **Upstream** | `master` is this fork's own line; no periodic merges from upstream. See [ADR-0004](docs/adr/0004-fork-does-not-track-upstream.md). |

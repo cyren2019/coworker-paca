@@ -831,8 +831,9 @@ describe("CreateAgentDialog — description", () => {
 //
 // pi is a first-class provider whose adapter the bridge resolves itself, but
 // pi itself must be installed on the user's machine. dsh is registered but
-// experimental: its upstream ACP support is alpha and there is no default
-// launch command, so the form requires one.
+// experimental: its upstream ACP support is still an rc, and the bridge now
+// resolves a pinned default command for it (ADR-0005), so the form asks for
+// neither.
 
 describe("CreateAgentDialog — the pi and dsh ACP providers", () => {
 	async function openAcpProviderSelect(
@@ -895,22 +896,21 @@ describe("CreateAgentDialog — the pi and dsh ACP providers", () => {
 		).toBeInTheDocument();
 	});
 
-	it("requires a command for dsh before the agent can be created", async () => {
+	it("creates dsh without a command, keeping the Experimental tag", async () => {
 		const user = userEvent.setup();
 		renderDialog({});
 		await pickProvider(user, /^dsh/);
 
-		// The command field is offered, and the create button stays disabled
-		// until it has a value — the user points at whichever entry point
-		// their installed dsh exposes.
-		const command = screen.getByLabelText("Command");
-		expect(button(/create agent/i)).toBeDisabled();
-		expect(
-			screen.getByText(/upstream ACP support is alpha/i),
-		).toBeInTheDocument();
-
-		await user.type(command, "dsh acp");
+		// The bridge resolves a pinned default command for dsh (ADR-0005), so
+		// there is no command field and the create button is enabled at once.
+		expect(screen.queryByLabelText("Command")).not.toBeInTheDocument();
 		expect(button(/create agent/i)).toBeEnabled();
+		expect(screen.getByTestId("acp-provider-experimental")).toHaveTextContent(
+			"Experimental",
+		);
+		expect(
+			screen.getByText(/upstream ACP support is still a release candidate/i),
+		).toBeInTheDocument();
 	});
 
 	it("does not ask pi for a command", async () => {

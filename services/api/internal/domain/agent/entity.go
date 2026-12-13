@@ -62,10 +62,11 @@ type Agent struct {
 	ACPProvider *string
 	// ACPCommand is the command + args used to launch the ACP server. Only
 	// meaningful when ACPProviderRequiresCommand (see
-	// ACPProvidersRequiringCommand: "custom" and "dsh"), where it is
-	// required. Every other named provider resolves a default command in
-	// apps/acp-bridge's provider registry (claude-code / codex / gemini-cli
-	// via npx, goose / opencode / pi directly).
+	// ACPProvidersRequiringCommand: "custom" only), where it is required.
+	// Every named provider resolves its own default command in apps/acp-bridge's
+	// provider registry (claude-code / codex / gemini-cli / pi / dsh via npx,
+	// goose / opencode directly), and a named provider's default always wins
+	// over a stored value — see ADR-0005.
 	ACPCommand []string
 	// ACPModel/ACPEffort optionally pin the model and reasoning effort the
 	// ACP agent runs with; empty means the provider's own default. Only
@@ -230,12 +231,11 @@ const (
 	// ACPProviderPi is the pi coding agent, reached through its published
 	// pi-acp adapter. apps/acp-bridge resolves its launch command itself.
 	ACPProviderPi = "pi"
-	// ACPProviderDsh is the DeepSeek Harness, marked experimental: its
-	// upstream ACP package is an alpha library with no executable entry
-	// point, so — like custom — it has no bridge default command and
-	// requires an explicit acp_command. The experimental marker is
-	// presentation-only (see the web provider list); it does not change
-	// validation.
+	// ACPProviderDsh is the DeepSeek Harness, marked experimental: upstream's
+	// ACP support is still a release candidate. It resolves a pinned default
+	// command in the bridge (ADR-0005), so it does not require an
+	// acp_command. The experimental marker is presentation-only (see the web
+	// provider list); it does not change validation.
 	ACPProviderDsh    = "dsh"
 	ACPProviderCustom = "custom"
 )
@@ -257,12 +257,10 @@ var ValidACPProviders = map[string]bool{
 
 // ACPProvidersRequiringCommand is the set of acp_provider values that have no
 // default launch command in apps/acp-bridge and so require an explicit
-// acp_command: "custom" (an unknown server) and "dsh" (a named provider whose
-// upstream ships no executable). Every other named provider resolves its own
-// default command in the bridge.
+// acp_command: only "custom" (an unknown server). Every named provider —
+// including dsh (ADR-0005) — resolves its own default command in the bridge.
 var ACPProvidersRequiringCommand = map[string]bool{
 	ACPProviderCustom: true,
-	ACPProviderDsh:    true,
 }
 
 // ACPProviderRequiresCommand reports whether acpProvider needs an explicit

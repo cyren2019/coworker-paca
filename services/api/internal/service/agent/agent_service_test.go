@@ -1052,7 +1052,7 @@ func TestUpdateAgent_ACPAgentRejectsLLMOnlyFields(t *testing.T) {
 	assert.NoError(t, err)
 }
 
-func TestUpdateAgent_ACPDshRequiresCommand(t *testing.T) {
+func TestUpdateAgent_ACPDshNeedsNoCommand(t *testing.T) {
 	projectID := uuid.New()
 	agentID := uuid.New()
 	provider := agentdom.ACPProviderClaudeCode
@@ -1068,19 +1068,29 @@ func TestUpdateAgent_ACPDshRequiresCommand(t *testing.T) {
 	}
 	svc := New(repo, &mockProjectRepo{}, nil, &mockPluginRepo{})
 
+	// Switching to dsh needs no acp_command: the bridge resolves a pinned
+	// default (ADR-0005).
 	dsh := agentdom.ACPProviderDsh
-	_, err := svc.UpdateAgent(context.Background(), projectID, agentID, agentdom.UpdateAgentInput{
+	result, err := svc.UpdateAgent(context.Background(), projectID, agentID, agentdom.UpdateAgentInput{
 		ACPProvider: &dsh,
 	})
-	assert.ErrorIs(t, err, agentdom.ErrACPCommandRequired)
+	assert.NoError(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, agentdom.ACPProviderDsh, *result.ACPProvider)
 
+	// A caller may still store one; the bridge ignores it in favour of the
+	// registry default, but update accepts it.
 	cmd := []string{"dsh", "acp"}
-	result, err := svc.UpdateAgent(context.Background(), projectID, agentID, agentdom.UpdateAgentInput{
+	result, err = svc.UpdateAgent(context.Background(), projectID, agentID, agentdom.UpdateAgentInput{
 		ACPProvider: &dsh,
 		ACPCommand:  cmd,
 	})
 	assert.NoError(t, err)
-	assert.Equal(t, agentdom.ACPProviderDsh, *result.ACPProvider)
+	if err != nil {
+		return
+	}
 	assert.Equal(t, cmd, result.ACPCommand)
 }
 
@@ -3678,7 +3688,7 @@ func TestCreateAgent_ACPPiProviderSuccess(t *testing.T) {
 	assert.Empty(t, result.ACPCommand)
 }
 
-func TestCreateAgent_ACPDshProviderRequiresCommand(t *testing.T) {
+func TestCreateAgent_ACPDshProviderNeedsNoCommand(t *testing.T) {
 	projectID := uuid.New()
 	projectRoleID := uuid.New()
 
@@ -3692,28 +3702,21 @@ func TestCreateAgent_ACPDshProviderRequiresCommand(t *testing.T) {
 	}
 	svc := New(repo, projectRepoWithRole(projectID), nil, &mockPluginRepo{})
 
-	// dsh is a named provider with no default launch command: like custom, it
-	// requires an explicit one.
-	_, err := svc.CreateAgent(context.Background(), projectID, agentdom.CreateAgentInput{
-		Name:        "dsh Agent",
-		Handle:      "dsh-agent",
-		AgentType:   agentdom.AgentTypeACP,
-		ACPProvider: agentdom.ACPProviderDsh,
-		RoleIDs:     []uuid.UUID{projectRoleID},
-	})
-	assert.ErrorIs(t, err, agentdom.ErrACPCommandRequired)
-
+	// dsh is a named provider with a pinned bridge default command, so create
+	// succeeds without one (ADR-0005).
 	result, err := svc.CreateAgent(context.Background(), projectID, agentdom.CreateAgentInput{
 		Name:        "dsh Agent",
 		Handle:      "dsh-agent",
 		AgentType:   agentdom.AgentTypeACP,
 		ACPProvider: agentdom.ACPProviderDsh,
-		ACPCommand:  []string{"dsh", "acp"},
 		RoleIDs:     []uuid.UUID{projectRoleID},
 	})
 	assert.NoError(t, err)
+	if err != nil {
+		return
+	}
 	assert.Equal(t, agentdom.ACPProviderDsh, *result.ACPProvider)
-	assert.Equal(t, []string{"dsh", "acp"}, result.ACPCommand)
+	assert.Empty(t, result.ACPCommand)
 }
 
 func TestCreateAgent_UnknownACPProviderRejected(t *testing.T) {
