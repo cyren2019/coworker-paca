@@ -3,8 +3,9 @@
 -- (Go-layer validation updated in agentdom.ValidACPProviders/
 -- ACPProviderPi/ACPProviderDsh). apps/acp-bridge resolves pi's launch
 -- command itself (`npx -y pi-acp@0.0.36`, the version the bridge
--- pins); dsh deliberately has no default command
--- and requires an explicit acp_command, like 'custom'.
+-- pins). This migration originally recorded dsh as command-requiring;
+-- that is no longer true — dsh resolves a pinned default command too, and
+-- only 'custom' requires an explicit acp_command (ADR-0005).
 --
 -- No data rewrite is needed: every existing row already holds a value inside
 -- the new set. Dropping and re-adding the constraint is the only way to
