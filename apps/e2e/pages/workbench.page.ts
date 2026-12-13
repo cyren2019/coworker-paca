@@ -43,7 +43,9 @@ export class WorkbenchPage {
 		return this.primarySidebar.getByRole("link", { name, exact: true });
 	}
 
-	/** A destination inside the Activity Bar. */
+	/** A destination inside the Activity Bar. Kept for specs that navigate by
+	 *  the destination's label; label-free assertions use the region's
+	 *  data-testids (`activity-admin`, …) directly. */
 	railLink(name: string): Locator {
 		return this.activityBar.getByRole("link", { name });
 	}
@@ -53,11 +55,6 @@ export class WorkbenchPage {
 		return this.page
 			.getByTestId("sidebar-theme")
 			.getByRole("button", { name, exact: true });
-	}
-
-	/** The theme control in the Status Bar. */
-	statusThemeButton(name: "Light" | "Dark" | "Auto"): Locator {
-		return this.statusBar.getByRole("button", { name, exact: true });
 	}
 
 	/** The header's sidebar collapse/expand trigger, inside the content area. */
