@@ -12,6 +12,7 @@ import (
 	mfadom "github.com/Paca-AI/api/internal/domain/mfa"
 	roledom "github.com/Paca-AI/api/internal/domain/role"
 	ssodom "github.com/Paca-AI/api/internal/domain/sso"
+	settingsdom "github.com/Paca-AI/api/internal/domain/settings"
 	userdom "github.com/Paca-AI/api/internal/domain/user"
 	"github.com/Paca-AI/api/internal/platform/secret"
 	"github.com/Paca-AI/api/internal/platform/totp"
@@ -283,6 +284,24 @@ func TestBeginRefusedWithoutEncryptionKey(t *testing.T) {
 	svc := New(newMemStore(), nil, "")
 	if _, _, err := svc.Begin(context.Background(), admin()); !errors.Is(err, mfadom.ErrUnavailable) {
 		t.Fatalf("got %v", err)
+	}
+}
+
+func TestBeginIssuerDefaultsToTheBrandName(t *testing.T) {
+	enc, err := secret.NewEncryptor(make([]byte, 32))
+	if err != nil {
+		t.Fatal(err)
+	}
+	svc := New(newMemStore(), enc, "")
+	_, uri, err := svc.Begin(context.Background(), admin())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(uri, "issuer=Coworker") {
+		t.Fatalf("provisioning URI = %q, want issuer=Coworker", uri)
+	}
+	if settingsdom.DefaultBrandName != "Coworker" {
+		t.Fatalf("DefaultBrandName = %q, want Coworker", settingsdom.DefaultBrandName)
 	}
 }
 

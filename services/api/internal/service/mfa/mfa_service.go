@@ -20,6 +20,7 @@ import (
 	"github.com/google/uuid"
 
 	mfadom "github.com/Paca-AI/api/internal/domain/mfa"
+	settingsdom "github.com/Paca-AI/api/internal/domain/settings"
 	ssodom "github.com/Paca-AI/api/internal/domain/sso"
 	userdom "github.com/Paca-AI/api/internal/domain/user"
 	"github.com/Paca-AI/api/internal/platform/secret"
@@ -66,7 +67,7 @@ type SSOProviders interface {
 // installs keep working, but enrollment is refused with ErrUnavailable.
 func New(store mfadom.Store, enc *secret.Encryptor, issuer string) *Service {
 	if issuer == "" {
-		issuer = "Paca"
+		issuer = settingsdom.DefaultBrandName
 	}
 	return &Service{store: store, enc: enc, issuer: issuer, now: time.Now}
 }
