@@ -132,7 +132,7 @@
 		}
 	},
 	"activityBar": {
-		"label": "워크벤치",
+		"label": "활동 표시줄",
 		"home": "홈",
 		"myWork": "내 작업",
 		"conversations": "대화",
@@ -152,6 +152,7 @@
 	},
 	"statusBar": {
 		"connected": "연결됨",
+		"connecting": "연결 중",
 		"disconnected": "연결 끊김",
 		"reconnect": "다시 연결",
 		"project": "프로젝트: {{name}}",

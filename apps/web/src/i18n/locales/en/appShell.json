@@ -132,7 +132,7 @@
 		}
 	},
 	"activityBar": {
-		"label": "Workbench",
+		"label": "Activity Bar",
 		"home": "Home",
 		"myWork": "My work",
 		"conversations": "Conversations",
@@ -152,6 +152,7 @@
 	},
 	"statusBar": {
 		"connected": "Connected",
+		"connecting": "Connecting",
 		"disconnected": "Disconnected",
 		"reconnect": "Reconnect",
 		"project": "Project: {{name}}",

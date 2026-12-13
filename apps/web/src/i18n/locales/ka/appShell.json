@@ -132,7 +132,7 @@
 		}
 	},
 	"activityBar": {
-		"label": "სამუშაო სივრცე",
+		"label": "აქტივობის ზოლი",
 		"home": "მთავარი",
 		"myWork": "ჩემი სამუშაო",
 		"conversations": "საუბრები",
@@ -152,6 +152,7 @@
 	},
 	"statusBar": {
 		"connected": "დაკავშირებულია",
+		"connecting": "უკავშირდება",
 		"disconnected": "გათიშულია",
 		"reconnect": "ხელახლა დაკავშირება",
 		"project": "პროექტი: {{name}}",

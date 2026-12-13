@@ -25,7 +25,10 @@ export function rgbToHex([r, g, b]: [number, number, number]): string {
 
 // The two foregrounds an admin accent may take: the palette's deep ground
 // and white. White is the default (a missing/invalid accent is treated as a
-// dark one).
+// dark one). These mirror the CSS roots in `src/index.css` and the pre-CSS
+// no-flash script in `index.html` — `index.html` is the canonical source for
+// the two ground colours, because it has to paint them before any stylesheet
+// loads; change the three together.
 const DARK_FOREGROUND = "#0a0f1a";
 const LIGHT_FOREGROUND = "#ffffff";
 

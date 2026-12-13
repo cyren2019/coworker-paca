@@ -13,11 +13,14 @@ import { useTranslation } from "react-i18next";
 import { usePermissions } from "@/hooks/use-permissions";
 import { cn } from "@/lib/utils";
 import {
+	isActivityActive,
 	type RailActivity,
 	resolveRailActivities,
 } from "@/lib/workbench-navigation";
 
-const ACTIVITY_ICONS: Record<
+/** The icon for each activity, keyed by the `RailActivity` id so a new rail
+ *  destination cannot be added without an icon. */
+export const ACTIVITY_ICONS: Record<
 	RailActivity["id"],
 	ComponentType<{ className?: string }>
 > = {
@@ -35,7 +38,9 @@ const ACTIVITY_ICONS: Record<
  *
  * Global destinations only — the project's own pages stay in the Primary
  * Sidebar. Destinations the principal cannot reach are not rendered at all,
- * so the rail never offers a door that is locked.
+ * so the rail never offers a door that is locked. The selected item is
+ * derived from the route (never stored), so a deep link lands on the right
+ * area.
  */
 export function ActivityBar({ projectId }: { projectId?: string | null }) {
 	const { t } = useTranslation("appShell");
@@ -54,7 +59,7 @@ export function ActivityBar({ projectId }: { projectId?: string | null }) {
 		>
 			{activities.map((activity) => {
 				const Icon = ACTIVITY_ICONS[activity.id];
-				const isActive = isPathActive(pathname, activity);
+				const isActive = isActivityActive(pathname, activity, projectId);
 				const label = t(activity.labelKey);
 				return (
 					<Link
@@ -77,23 +82,4 @@ export function ActivityBar({ projectId }: { projectId?: string | null }) {
 			})}
 		</nav>
 	);
-}
-
-function isPathActive(pathname: string, activity: RailActivity): boolean {
-	switch (activity.id) {
-		case "projects":
-			return pathname === activity.to || pathname.startsWith(`${activity.to}/`);
-		case "admin":
-			return pathname === "/admin" || pathname.startsWith("/admin/");
-		case "files":
-			return pathname === "/files" || pathname.startsWith("/files/");
-		case "home":
-			return pathname === "/home";
-		case "myWork":
-			return pathname === "/my-work" || pathname.startsWith("/my-work/");
-		case "conversations":
-			return (
-				pathname === "/conversations" || pathname.startsWith("/conversations/")
-			);
-	}
 }

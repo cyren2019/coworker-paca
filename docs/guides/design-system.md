@@ -264,7 +264,7 @@ Text uses `/opacity` modifiers on semantic color tokens to establish hierarchy:
 | **Ghost text** | `text-muted-foreground/45` to `/40` | Empty states, time-ago labels, micro hints |
 | **Disabled** | `disabled:opacity-40` | Inactive elements |
 
-**Key rule:** Readability comes first — especially in dark mode where `--muted-foreground` (`#7a8db3`) is already a muted blue against a near-black background (`#070c18`). Never go below `/40` for any text that a user might need to read. Reserve `/45`–`/40` for decorative or timestamp-level text only. Primary content (`text-foreground`) and labels (`text-muted-foreground`) use full opacity or no opacity modifier at all.
+**Key rule:** Readability comes first — especially in dark mode where `--muted-foreground` (`#94a3b8`) is already a muted blue-grey against the deep blue-black ground (`#0a0f1a`). Never go below `/40` for any text that a user might need to read. Reserve `/45`–`/40` for decorative or timestamp-level text only. Primary content (`text-foreground`) and labels (`text-muted-foreground`) use full opacity or no opacity modifier at all.
 
 ---
 

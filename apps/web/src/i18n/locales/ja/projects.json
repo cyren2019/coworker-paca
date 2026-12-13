@@ -356,6 +356,7 @@
 			"restricted": "Restricted",
 			"acpStatusConnected": "オンライン",
 			"acpStatusDisconnected": "オフライン",
+			"experimental": "実験的",
 			"deleteDialog": {
 				"title": "{{name}}を削除しますか？",
 				"description": "このエージェントを完全に削除し、プロジェクトから除外します。実行中の会話は停止されます。",

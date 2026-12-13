@@ -652,10 +652,6 @@ test.describe("Sidebar Navigation - Administration visibility by permission", ()
 		await expect(shell.sidebarLink("Global Roles")).toHaveCount(0);
 		await expect(shell.sidebarLink("Users")).toHaveCount(0);
 		await expect(shell.sidebarLink("What's New")).toHaveCount(0);
-		// The rail's Administration entry is hidden too.
-		await expect(shell.activityBar.getByTestId("activity-admin")).toHaveCount(
-			0,
-		);
 	});
 
 	test("A user with only users.read sees Administration with just the permitted items", async ({

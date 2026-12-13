@@ -2,7 +2,8 @@
 -- Issue #1: adds 'pi' and 'dsh' to the set of built-in acp_provider values
 -- (Go-layer validation updated in agentdom.ValidACPProviders/
 -- ACPProviderPi/ACPProviderDsh). apps/acp-bridge resolves pi's launch
--- command itself (`npx -y pi-acp`); dsh deliberately has no default command
+-- command itself (`npx -y pi-acp@0.0.36`, the version the bridge
+-- pins); dsh deliberately has no default command
 -- and requires an explicit acp_command, like 'custom'.
 --
 -- No data rewrite is needed: every existing row already holds a value inside

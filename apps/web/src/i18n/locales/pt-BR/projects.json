@@ -356,6 +356,7 @@
 			"restricted": "Restricted",
 			"acpStatusConnected": "Online",
 			"acpStatusDisconnected": "Offline",
+			"experimental": "Experimental",
 			"deleteDialog": {
 				"title": "Excluir {{name}}?",
 				"description": "Isso exclui permanentemente o agente e o remove do projeto. As conversas em andamento serão interrompidas.",

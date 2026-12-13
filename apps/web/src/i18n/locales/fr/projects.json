@@ -356,6 +356,7 @@
 			"restricted": "Restricted",
 			"acpStatusConnected": "En ligne",
 			"acpStatusDisconnected": "Hors ligne",
+			"experimental": "Expérimental",
 			"deleteDialog": {
 				"title": "Supprimer {{name}} ?",
 				"description": "Cette action supprime définitivement l'agent et le retire du projet. Les conversations en cours seront arrêtées.",

@@ -4,6 +4,7 @@ import { Spinner } from "@/components/ui/spinner";
 import "xterm/css/xterm.css";
 import { Terminal } from "xterm";
 import { FitAddon } from "xterm-addon-fit";
+import { DEFAULT_ACCENT } from "@/lib/branding-presets";
 import {
 	ENVIRONMENT_HEARTBEAT_INTERVAL_MS,
 	getTerminalTicket,
@@ -50,15 +51,16 @@ type ConnectionState = "connecting" | "connected" | "error" | "closed";
 
 /** The live brand accent as a concrete colour, for canvas-based widgets
  *  (xterm) that cannot resolve a CSS custom property themselves. Falls back
- *  to the light-mode accent when the token is unavailable (SSR/tests). */
+ *  to the shipped accent token when the variable is unavailable (SSR/tests),
+ *  never to a component-local hex. */
 function accentColor(): string {
 	try {
 		const value = getComputedStyle(document.documentElement)
 			.getPropertyValue("--primary")
 			.trim();
-		return value || "#2563eb";
+		return value || DEFAULT_ACCENT.light;
 	} catch {
-		return "#2563eb";
+		return DEFAULT_ACCENT.light;
 	}
 }
 

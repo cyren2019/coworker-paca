@@ -145,7 +145,7 @@ version rejects it, check the schema at
 ## pi
 
 Select **pi** as the agent's ACP provider and the bridge launches the
-`pi-acp` adapter (`npx -y pi-acp`) over stdio; that adapter spawns pi itself.
+`pi-acp` adapter (`npx -y pi-acp@0.0.36`, the version the bridge pins) over stdio; that adapter spawns pi itself.
 pi is not installed for you — the adapter is only a shell around it. Install
 and configure it first:
 

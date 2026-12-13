@@ -378,6 +378,7 @@
 			"restricted": "Restricted",
 			"acpStatusConnected": "В сети",
 			"acpStatusDisconnected": "Не в сети",
+			"experimental": "Экспериментальный",
 			"deleteDialog": {
 				"title": "Удалить {{name}}?",
 				"description": "Агент будет удалён навсегда и убран из проекта. Запущенные диалоги будут остановлены.",

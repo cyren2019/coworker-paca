@@ -1,21 +1,18 @@
-import * as React from "react";
+import { useViewportBand } from "@/hooks/use-viewport-band";
+import { resolveViewportBand } from "@/lib/breakpoints";
 
-const MOBILE_BREAKPOINT = 768;
+/**
+ * Whether the viewport is in the narrow band (below the shared 768px
+ * threshold). `SidebarProvider` reads it for the mobile sheet's open state;
+ * the predicate itself comes from the shared `useViewportBand`, so this and
+ * every other workbench region cannot drift.
+ */
+export function useIsMobile(): boolean {
+	return useViewportBand() === "narrow";
+}
 
-export function useIsMobile() {
-	const [isMobile, setIsMobile] = React.useState<boolean | undefined>(
-		undefined,
-	);
-
-	React.useEffect(() => {
-		const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`);
-		const onChange = () => {
-			setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
-		};
-		mql.addEventListener("change", onChange);
-		setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
-		return () => mql.removeEventListener("change", onChange);
-	}, []);
-
-	return !!isMobile;
+/** The narrow-band predicate for a width, routed through the shared
+ *  `resolveViewportBand` so there is one threshold. */
+export function isNarrowViewport(viewportWidth: number): boolean {
+	return resolveViewportBand(viewportWidth) === "narrow";
 }

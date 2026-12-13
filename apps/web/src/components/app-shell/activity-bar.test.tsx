@@ -99,4 +99,23 @@ describe("ActivityBar", () => {
 			"aria-current",
 		);
 	});
+
+	it("keeps the area active on a deep-linked page beneath it", () => {
+		mocks.pathname = "/admin/settings/security";
+		mocks.permissions = ["users:read"];
+		render(<ActivityBar />);
+		expect(screen.getByTestId("activity-admin")).toHaveAttribute(
+			"aria-current",
+			"page",
+		);
+	});
+
+	it("does not treat a lookalike path as a destination", () => {
+		mocks.pathname = "/filesystem";
+		render(<ActivityBar />);
+		expect(screen.queryByTestId("activity-files")).not.toBeInTheDocument();
+		expect(screen.getByTestId("activity-home")).not.toHaveAttribute(
+			"aria-current",
+		);
+	});
 });

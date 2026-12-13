@@ -2,10 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import {
 	ADMIN_DESTINATIONS,
-	GLOBAL_SECTION_ORDER,
+	isActivityActive,
 	PREVIOUSLY_REACHABLE_GLOBAL_PATHS,
-	resolveAdminDestinations,
+	reachableAdminDestinations,
 	resolveAdminEntryPath,
+	resolveGlobalSidebarEntries,
 	resolveRailActivities,
 	resolveWorkbenchArea,
 } from "./workbench-navigation";
@@ -76,17 +77,28 @@ describe("resolveAdminEntryPath", () => {
 			),
 		).toBe("/admin/global-roles");
 	});
+});
+
+describe("reachableAdminDestinations", () => {
+	it("returns every page the principal can reach, in list order", () => {
+		const paths = reachableAdminDestinations((action) =>
+			["users:read", "settings:write"].includes(action),
+		).map((destination) => destination.path);
+		expect(paths).toEqual([
+			"/admin/users",
+			"/admin/settings",
+			"/admin/changelog",
+		]);
+	});
 
 	it("keeps What's New reachable for anyone who can reach administration", () => {
 		expect(ADMIN_DESTINATIONS.some((d) => d.path === "/admin/changelog")).toBe(
 			true,
 		);
-		expect(resolveAdminDestinations((a) => a === "users:read")).toContain(
-			"/admin/changelog",
+		expect(reachableAdminDestinations((a) => a === "users:read")).toContainEqual(
+			expect.objectContaining({ path: "/admin/changelog" }),
 		);
-		expect(resolveAdminDestinations(allowNone)).not.toContain(
-			"/admin/changelog",
-		);
+		expect(reachableAdminDestinations(allowNone)).toEqual([]);
 	});
 });
 
@@ -102,7 +114,9 @@ describe("navigation parity", () => {
 				projectId: "proj-1",
 			}).map((item) => item.to),
 		);
-		const admin = new Set(resolveAdminDestinations(allowAll));
+		const admin = new Set(
+			reachableAdminDestinations(allowAll).map((d) => d.path),
+		);
 		const files = new Set([
 			"/files",
 			"/files/recent",
@@ -131,14 +145,72 @@ describe("resolveWorkbenchArea", () => {
 		expect(resolveWorkbenchArea("/my-work")).toBe("workspace");
 	});
 
-	it("leads with the selected area's section and keeps the rest", () => {
-		expect(GLOBAL_SECTION_ORDER.files[0]).toBe("files");
-		expect(GLOBAL_SECTION_ORDER.admin[0]).toBe("admin");
-		expect(GLOBAL_SECTION_ORDER.workspace[0]).toBe("workspace");
-		for (const order of Object.values(GLOBAL_SECTION_ORDER)) {
-			expect(new Set(order)).toEqual(
-				new Set(["workspace", "files", "admin", "plugins"]),
-			);
-		}
+	it("derives the area from the route so deep links select the right view", () => {
+		// A deep link to a nested admin page lands in the admin area even
+		// though the rail's own entry points at its first page.
+		expect(resolveWorkbenchArea("/admin/settings/security")).toBe("admin");
+		expect(resolveWorkbenchArea("/files/trash")).toBe("files");
+	});
+
+	it("does not treat a lookalike prefix as the area", () => {
+		expect(resolveWorkbenchArea("/administrators")).toBe("workspace");
+		expect(resolveWorkbenchArea("/filesystem")).toBe("workspace");
+	});
+});
+
+describe("isActivityActive", () => {
+	const admin = {
+		id: "admin" as const,
+		to: "/admin/users",
+		labelKey: "activityBar.admin" as const,
+	};
+	const files = {
+		id: "files" as const,
+		to: "/files",
+		labelKey: "activityBar.files" as const,
+	};
+
+	it("selects the area for any page inside it, however deep the link", () => {
+		expect(isActivityActive("/admin/settings/security", admin)).toBe(true);
+		expect(isActivityActive("/files/trash", files)).toBe(true);
+	});
+
+	it("does not select an area for a lookalike path", () => {
+		expect(isActivityActive("/administrators", admin)).toBe(false);
+		expect(isActivityActive("/filesystem", files)).toBe(false);
+	});
+
+	it("never selects a global area while inside a project", () => {
+		expect(
+			isActivityActive("/projects/p1/files", files, "p1"),
+		).toBe(false);
+	});
+});
+
+describe("resolveGlobalSidebarEntries", () => {
+	it("selects only the active area's section above the narrow band", () => {
+		expect(resolveGlobalSidebarEntries("workspace", "wide")).toEqual([
+			"workspace",
+			"extension",
+		]);
+		expect(resolveGlobalSidebarEntries("files", "medium")).toEqual([
+			"files",
+			"extension",
+		]);
+		expect(resolveGlobalSidebarEntries("admin", "wide")).toEqual([
+			"admin",
+			"plugins",
+			"extension",
+		]);
+	});
+
+	it("keeps the pre-workbench single scrolling sidebar on the narrow band", () => {
+		// Every global section, in the order the old sidebar rendered them —
+		// the narrow band must not inherit the Activity Bar selection
+		// (spec #2 Out of Scope, story 14).
+		const legacy = ["workspace", "files", "extension", "admin", "plugins"];
+		expect(resolveGlobalSidebarEntries("workspace", "narrow")).toEqual(legacy);
+		expect(resolveGlobalSidebarEntries("files", "narrow")).toEqual(legacy);
+		expect(resolveGlobalSidebarEntries("admin", "narrow")).toEqual(legacy);
 	});
 });

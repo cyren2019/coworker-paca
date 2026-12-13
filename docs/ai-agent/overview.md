@@ -101,7 +101,7 @@ Every agent has an `agent_type` of `llm` (default) or `acp`, fixed at creation. 
 
 An `acp` agent names one provider in `acp_provider`: `claude-code`, `codex`, `gemini-cli`, `goose`, `opencode`, `pi`, `dsh`, or `custom`. The bridge resolves a named provider's launch command itself, so only `custom` and `dsh` require the user to supply `acp_command`.
 
-- **pi** launches the `pi-acp` adapter (`npx -y pi-acp`), which spawns pi over stdio. pi itself must already be installed and configured on the user's machine — the adapter is only a shell around it. See the bridge README's pi section.
+- **pi** launches the `pi-acp` adapter (`npx -y pi-acp@0.0.36`, the version the bridge pins), which spawns pi over stdio. pi itself must already be installed and configured on the user's machine — the adapter is only a shell around it. See the bridge README's pi section.
 - **dsh** (DeepSeek Harness) is **experimental**: its upstream ACP package is alpha and has no executable entry point we can verify, so it has no default command and the user must point `acp_command` at an entry point their installed version exposes. The experimental marker is presentation-only; it does not change validation.
 - **hermes** is out of scope: no ACP server is published for it, so supporting it would mean building and maintaining our own adapter. See [ADR-0001](../adr/0001-harnesses-are-acp-providers.md).
 

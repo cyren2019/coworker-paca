@@ -121,6 +121,19 @@ func TestResolveDshRequiresExplicitCommand(t *testing.T) {
 	}
 }
 
+func TestExperimentalMarker(t *testing.T) {
+	// The marker is presentation-only (spec #1 story 9): dsh is experimental,
+	// every settled provider — and an unknown one — is not.
+	if !Experimental("dsh") {
+		t.Error("Experimental(dsh) = false, want true")
+	}
+	for _, provider := range []string{"pi", "goose", "claude-code", "codex", "gemini-cli", "opencode", "custom", "unknown"} {
+		if Experimental(provider) {
+			t.Errorf("Experimental(%q) = true, want false", provider)
+		}
+	}
+}
+
 func TestPermissionModeKnownAndUnknownProviders(t *testing.T) {
 	cases := map[string]string{
 		"claude-code": "bypassPermissions",

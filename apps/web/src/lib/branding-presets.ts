@@ -17,3 +17,15 @@ export const COLOR_PRESETS = [
 	{ key: "red", light: "#dc2626", dark: "#f87171" },
 	{ key: "orange", light: "#ea580c", dark: "#fb923c" },
 ] as const;
+
+/**
+ * The shipped accent for each mode. The two CSS roots in `src/index.css`
+ * carry it (`--primary: #2563eb` light / `#60a5fa` dark); this mirrors it for
+ * callers that cannot read a CSS variable (a canvas widget, a test). Named in
+ * one place so component code never hardcodes an accent hex of its own —
+ * rule 2 of `docs/guides/design-system.md`.
+ */
+export const DEFAULT_ACCENT = {
+	light: COLOR_PRESETS[0].light,
+	dark: COLOR_PRESETS[0].dark,
+} as const;

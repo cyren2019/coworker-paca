@@ -132,7 +132,7 @@
 		}
 	},
 	"activityBar": {
-		"label": "Área de trabajo",
+		"label": "Barra de actividades",
 		"home": "Inicio",
 		"myWork": "Mi trabajo",
 		"conversations": "Conversaciones",
@@ -152,11 +152,13 @@
 	},
 	"statusBar": {
 		"connected": "Conectado",
+		"connecting": "Conectando",
 		"disconnected": "Desconectado",
 		"reconnect": "Reconectar",
 		"project": "Proyecto: {{name}}",
 		"running_one": "{{count}} conversación en curso",
 		"running_other": "{{count}} conversaciones en curso",
+		"running_many": "{{count}} conversaciones en curso",
 		"version": "Versión"
 	}
 }
