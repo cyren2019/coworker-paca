@@ -102,3 +102,38 @@ describe("locale JSON structure", () => {
 		});
 	}
 });
+
+// The create-agent dialog's type hints are how a user learns that pi, OpenCode
+// and dsh live under ACP rather than Provider CLI. English is asserted in the
+// component test; this guards the copy in every other locale, where a missed
+// translation would otherwise only show up when someone switches language.
+describe("create-agent dialog type hints", () => {
+	const createDialogFor = (lang: string) =>
+		((localesByLang[lang]?.projects as Record<string, unknown> | undefined)
+			?.agents as Record<string, unknown> | undefined)?.createDialog as
+			| Record<string, string>
+			| undefined;
+
+	for (const lang of SUPPORTED_LANGUAGES) {
+		it(`${lang} names OpenCode, pi and dsh under ACP, and points Provider CLI at ACP for them`, () => {
+			const createDialog = createDialogFor(lang);
+			expect(createDialog, `${lang} has no agents.createDialog`).toBeDefined();
+
+			const acpHint = createDialog?.agentTypeACPHint ?? "";
+			expect(acpHint).toContain("OpenCode");
+			expect(acpHint).toMatch(/\bpi\b/);
+			expect(acpHint).toMatch(/\bdsh\b/);
+
+			const providerCliHint = createDialog?.agentTypeProviderCLIHint ?? "";
+			expect(providerCliHint).toContain("ACP");
+			expect(providerCliHint).toContain("OpenCode");
+			expect(providerCliHint).toMatch(/\bpi\b/);
+			expect(providerCliHint).toMatch(/\bdsh\b/);
+
+			const guidance = createDialog?.acpGuidance ?? "";
+			expect(guidance).toContain("OpenCode");
+			expect(guidance).toMatch(/\bpi\b/);
+			expect(guidance).toMatch(/\bdsh\b/);
+		});
+	}
+});
