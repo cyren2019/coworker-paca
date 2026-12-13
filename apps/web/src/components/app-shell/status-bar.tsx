@@ -2,11 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
-import { useRunningConversationCount } from "@/components/app-shell/bottom-panel-state";
 import {
 	retryRealtimeConnection,
-	useRealtimeConnected,
+	useRealtimeConnectionState,
 } from "@/hooks/use-realtime-connected";
+import { useRunningConversationCount } from "@/hooks/use-running-conversation-count";
 import type { ThemeMode } from "@/hooks/use-theme-mode";
 import { useThemeMode } from "@/hooks/use-theme-mode";
 import { projectQueryOptions } from "@/lib/project-api";
@@ -30,7 +30,7 @@ const THEME_MODES: readonly {
  * and the running version.
  */
 export function StatusBar() {
-	const connected = useRealtimeConnected();
+	const connection = useRealtimeConnectionState();
 	const { projectId } = useParams({ strict: false });
 	const running = useRunningConversationCount(projectId);
 
@@ -39,7 +39,7 @@ export function StatusBar() {
 			data-testid="status-bar"
 			className="flex h-7 min-w-0 items-center gap-4 overflow-hidden border-t border-border/60 bg-sidebar px-3 text-xs text-muted-foreground"
 		>
-			<ConnectionItem connected={connected} />
+			<ConnectionItem state={connection} />
 			{projectId ? <ProjectItem projectId={projectId} /> : null}
 			<RunningItem count={running} />
 			<div className="ml-auto flex shrink-0 items-center gap-4">
@@ -50,32 +50,48 @@ export function StatusBar() {
 	);
 }
 
-function ConnectionItem({ connected }: { connected: boolean }) {
+/**
+ * The realtime connection's state. "Connecting" is neutral — a normal page
+ * load, not a problem — while only a dropped connection gets the destructive
+ * treatment and the retry affordance (story 15).
+ */
+function ConnectionItem({
+	state,
+}: {
+	state: "connecting" | "connected" | "disconnected";
+}) {
 	const { t } = useTranslation("appShell");
+	const connected = state === "connected";
+	const disconnected = state === "disconnected";
+	const label = connected
+		? t("statusBar.connected")
+		: disconnected
+			? t("statusBar.disconnected")
+			: t("statusBar.connecting");
 	return (
 		<button
 			type="button"
 			data-testid="status-connection"
-			data-state={connected ? "connected" : "disconnected"}
-			title={connected ? t("statusBar.connected") : t("statusBar.reconnect")}
+			data-state={state}
+			title={disconnected ? t("statusBar.reconnect") : label}
 			onClick={() => {
-				if (!connected) retryRealtimeConnection();
+				if (disconnected) retryRealtimeConnection();
 			}}
 			className={cn(
 				"flex items-center gap-1.5 transition-colors",
-				connected ? "text-muted-foreground" : "text-destructive",
+				disconnected && "text-destructive",
 			)}
 		>
 			<span
 				aria-hidden="true"
 				className={cn(
 					"size-1.5 rounded-full",
-					connected ? "bg-success" : "bg-destructive",
+					connected && "bg-success",
+					disconnected && "bg-destructive",
+					!connected && !disconnected && "bg-muted-foreground/50",
 				)}
 			/>
-			<span>
-				{connected ? t("statusBar.connected") : t("statusBar.disconnected")}
-			</span>
+			<span>{label}</span>
 		</button>
 	);
 }

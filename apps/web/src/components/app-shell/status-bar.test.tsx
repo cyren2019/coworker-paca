@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-	connected: false,
+	connection: "connecting" as "connecting" | "connected" | "disconnected",
 	running: 0,
 	params: {} as { projectId?: string },
 	project: null as { id: string; name: string } | null,
@@ -20,11 +20,11 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 
 vi.mock("@/hooks/use-realtime-connected", () => ({
-	useRealtimeConnected: () => mocks.connected,
+	useRealtimeConnectionState: () => mocks.connection,
 	retryRealtimeConnection: mocks.retry,
 }));
 
-vi.mock("@/components/app-shell/bottom-panel-state", () => ({
+vi.mock("@/hooks/use-running-conversation-count", () => ({
 	useRunningConversationCount: () => mocks.running,
 }));
 
@@ -77,7 +77,7 @@ function renderStatusBar(withProject = false) {
 
 describe("StatusBar", () => {
 	beforeEach(() => {
-		mocks.connected = false;
+		mocks.connection = "connecting";
 		mocks.running = 0;
 		mocks.params = {};
 		mocks.project = null;
@@ -86,18 +86,37 @@ describe("StatusBar", () => {
 		vi.clearAllMocks();
 	});
 
-	it("shows the connection state from the realtime socket", () => {
-		mocks.connected = true;
+	it("shows a connected state from the realtime socket", async () => {
+		mocks.connection = "connected";
 		renderStatusBar();
-		expect(screen.getByTestId("status-connection")).toHaveTextContent(
-			"Connected",
-		);
+		const item = screen.getByTestId("status-connection");
+		expect(item).toHaveTextContent("Connected");
+		expect(item).toHaveAttribute("data-state", "connected");
+
+		// Nothing to retry while connected.
+		await userEvent.click(item);
+		expect(mocks.retry).not.toHaveBeenCalled();
+	});
+
+	it("shows a neutral connecting state until the socket has connected", async () => {
+		// A normal page load must not paint "Disconnected" (story 15 is about
+		// a dropped connection, not a not-yet-established one).
+		mocks.connection = "connecting";
+		renderStatusBar();
+		const item = screen.getByTestId("status-connection");
+		expect(item).toHaveTextContent("Connecting");
+		expect(item).toHaveAttribute("data-state", "connecting");
+
+		await userEvent.click(item);
+		expect(mocks.retry).not.toHaveBeenCalled();
 	});
 
 	it("shows a disconnected state and retries on click", async () => {
+		mocks.connection = "disconnected";
 		renderStatusBar();
 		const item = screen.getByTestId("status-connection");
 		expect(item).toHaveTextContent("Disconnected");
+		expect(item).toHaveAttribute("data-state", "disconnected");
 
 		await userEvent.click(item);
 		expect(mocks.retry).toHaveBeenCalledTimes(1);
