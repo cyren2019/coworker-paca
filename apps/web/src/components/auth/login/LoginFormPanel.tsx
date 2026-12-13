@@ -3,6 +3,7 @@ import { AlertCircle, Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { resolveBrandName } from "@/components/app-shell/branding-effects";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -104,7 +105,7 @@ export function LoginFormPanel({
 						className="h-auto w-8"
 					/>
 					<span className="text-base font-bold tracking-tight text-foreground">
-						{brandName ?? "paca"}
+						{resolveBrandName(brandName)}
 					</span>
 				</div>
 

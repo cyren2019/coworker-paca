@@ -7,6 +7,7 @@ import (
 	"github.com/google/uuid"
 
 	notificationdom "github.com/Paca-AI/api/internal/domain/notification"
+	settingsdom "github.com/Paca-AI/api/internal/domain/settings"
 )
 
 const maxBodyRunes = 200
@@ -67,7 +68,7 @@ func RenderPayload(n *notificationdom.Notification) Payload {
 
 	title := n.ProjectName
 	if title == "" {
-		title = "Paca"
+		title = settingsdom.DefaultBrandName
 	}
 	return Payload{Title: title, Body: strings.TrimSpace(body), URL: notificationURL(n), ID: n.ID.String()}
 }

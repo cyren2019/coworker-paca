@@ -2,10 +2,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { PartyPopper, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { resolveBrandName } from "@/components/app-shell/branding-effects";
 import { SetPasswordForm } from "@/components/auth/SetPasswordForm";
 import LanguageToggle from "@/components/LanguageToggle";
 import ThemeToggle from "@/components/ThemeToggle";
 import { buttonVariants } from "@/components/ui/button";
+import { useBranding } from "@/hooks/use-branding";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/set-password")({
@@ -17,6 +19,8 @@ export const Route = createFileRoute("/set-password")({
 
 function SetPasswordPage() {
 	const { t } = useTranslation("auth");
+	const branding = useBranding();
+	const brandName = resolveBrandName(branding?.brand_name);
 	const { token } = Route.useSearch();
 	const [state, setState] = useState<"form" | "success" | "invalid">(
 		token ? "form" : "invalid",
@@ -53,7 +57,7 @@ function SetPasswordPage() {
 										/>
 									</div>
 									<span className="text-xl font-bold tracking-tight text-white">
-										paca
+										{brandName}
 									</span>
 								</div>
 
@@ -84,7 +88,7 @@ function SetPasswordPage() {
 										<Sparkles className="size-3.5 text-primary" />
 									</div>
 									<span className="text-sm font-bold tracking-tight text-foreground">
-										paca
+										{brandName}
 									</span>
 								</div>
 

@@ -9,6 +9,12 @@ import (
 	"github.com/google/uuid"
 )
 
+// DefaultBrandName is the product name used wherever branding is not
+// overridden: the push notification title, the MFA/TOTP issuer, the passkey
+// relying-party name and the seeded agent bot. An admin-configured
+// WorkspaceSettings.BrandName always wins; this is only the fallback.
+const DefaultBrandName = "Coworker"
+
 // WorkspaceSettings is the singleton branding row. Image fields hold
 // object-storage keys for the two server-generated variants (see
 // attachmentdom.AvatarService), nil when no image has been uploaded, mirroring
@@ -22,7 +28,7 @@ type WorkspaceSettings struct {
 	PrimaryColorDark  *string
 	// BrandName overrides the product name instance-wide — used as both the
 	// browser tab title (<title>) and the wordmark text shown next to the
-	// logo — nil meaning "use the app's default ('Paca')".
+	// logo — nil meaning "use DefaultBrandName".
 	BrandName *string
 	// FeedbackEnabled shows the in-app "Send feedback" / "Report this issue"
 	// entry points. Defaults to true.

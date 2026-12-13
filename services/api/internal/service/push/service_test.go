@@ -15,6 +15,7 @@ import (
 	"github.com/google/uuid"
 
 	notificationdom "github.com/Paca-AI/api/internal/domain/notification"
+	settingsdom "github.com/Paca-AI/api/internal/domain/settings"
 	"github.com/Paca-AI/api/internal/platform/secret"
 )
 
@@ -386,6 +387,17 @@ func TestRenderPayload_TruncatesLongBodies(t *testing.T) {
 	n := notificationdom.Notification{Type: notificationdom.NotificationTypeAutomation, Message: strings.Repeat("x", 500)}
 	if got := []rune(RenderPayload(&n).Body); len(got) != maxBodyRunes+1 {
 		t.Fatalf("body is %d runes, want %d plus an ellipsis", len(got), maxBodyRunes)
+	}
+}
+
+func TestRenderPayload_DefaultsTitleToTheBrandName(t *testing.T) {
+	n := notificationdom.Notification{Type: notificationdom.NotificationTypeAutomation, Message: "Due soon"}
+	p := RenderPayload(&n)
+	if p.Title != "Coworker" {
+		t.Fatalf("title = %q, want Coworker when no project names the notification", p.Title)
+	}
+	if settingsdom.DefaultBrandName != "Coworker" {
+		t.Fatalf("DefaultBrandName = %q, want Coworker", settingsdom.DefaultBrandName)
 	}
 }
 

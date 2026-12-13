@@ -60,6 +60,7 @@ import {
 	useState,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { resolveBrandName } from "@/components/app-shell/branding-effects";
 import { FilesSidebarSection } from "@/components/files/files-sidebar-section";
 import {
 	DocFolderFileRows,
@@ -1259,7 +1260,7 @@ function ProjectSwitcher({
 	// Outside a project the switcher stands for the workspace, under its brand.
 	const label = currentProjectId
 		? (currentProject?.name ?? t("projectSwitcher.projects"))
-		: (branding?.brand_name ?? "paca");
+		: resolveBrandName(branding?.brand_name);
 
 	const { data: user } = useQuery(currentUserQueryOptions);
 

@@ -13,6 +13,12 @@ const mocks = vi.hoisted(() => ({
 	providersFail: false,
 }));
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn() }));
+const brandingMock = vi.hoisted(() => ({
+	brandName: null as string | null,
+}));
+vi.mock("@/hooks/use-branding", () => ({
+	useBranding: () => ({ brand_name: brandingMock.brandName }),
+}));
 vi.mock("@/lib/api-client", () => ({
 	apiClient: {
 		instance: {
@@ -45,9 +51,22 @@ beforeEach(() => {
 	mocks.ssoOnly = false;
 	mocks.providersFail = false;
 	mocks.providers = [{ slug: "corp", display_name: "Corp SSO" }];
+	brandingMock.brandName = null;
 });
 
 describe("LoginFormPanel", () => {
+	it("shows the Coworker wordmark when no brand is configured", async () => {
+		renderPanel();
+		expect(await screen.findByText("Coworker")).toBeInTheDocument();
+	});
+
+	it("shows the configured brand name in the wordmark", async () => {
+		brandingMock.brandName = "Acme";
+		renderPanel();
+		expect(await screen.findByText("Acme")).toBeInTheDocument();
+		expect(screen.queryByText("Coworker")).toBeNull();
+	});
+
 	it("offers the password form and SSO side by side by default", async () => {
 		renderPanel();
 		expect(
