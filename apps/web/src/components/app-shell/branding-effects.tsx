@@ -1,22 +1,10 @@
 import { useEffect } from "react";
 import { useBranding } from "@/hooks/use-branding";
 import { useThemeMode } from "@/hooks/use-theme-mode";
+import { resolveBrandName } from "@/lib/branding";
 
 const FAVICON_LINK_ID = "app-favicon";
 const DEFAULT_FAVICON_HREF = "/favicon.ico";
-// Exported so useDocumentTitle (see hooks/use-document-title.ts) can prefix
-// the same base title with an unread count/project name without hardcoding
-// it a second time.
-export const DEFAULT_TITLE = "Coworker";
-
-// The product name shown in the title and every wordmark: an admin-configured
-// brand name wins, otherwise the built-in default. One resolver so a rename
-// is a single edit rather than a hunt for stray literals.
-export function resolveBrandName(
-	brandName: string | null | undefined,
-): string {
-	return brandName || DEFAULT_TITLE;
-}
 
 // Exported for unit testing (see branding-effects.test.ts) — otherwise only
 // used within this module.

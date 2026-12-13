@@ -3,7 +3,6 @@ import { AlertCircle, Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { resolveBrandName } from "@/components/app-shell/branding-effects";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,6 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { useBranding } from "@/hooks/use-branding";
 import { useLoginForm } from "@/hooks/use-login-form";
 import { validatePassword, validateUsername } from "@/lib/auth-validation";
+import { resolveBrandName } from "@/lib/branding";
 import { loginOptionsQueryOptions } from "@/lib/mfa-api";
 import { publicSsoProvidersQueryOptions } from "@/lib/sso-api";
 import { cn } from "@/lib/utils";

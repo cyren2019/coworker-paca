@@ -1,8 +1,8 @@
 import { BookOpen, Bot, Puzzle } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { resolveBrandName } from "@/components/app-shell/branding-effects";
 import { GitHubIcon } from "@/components/icons/github-icon";
 import { useBranding } from "@/hooks/use-branding";
+import { resolveBrandName } from "@/lib/branding";
 
 const FEATURES = [
 	{

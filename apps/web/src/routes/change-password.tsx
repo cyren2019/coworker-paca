@@ -2,7 +2,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 import { KeyRound, LogOut } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { resolveBrandName } from "@/components/app-shell/branding-effects";
 import LanguageToggle from "@/components/LanguageToggle";
 import { ChangePasswordForm } from "@/components/profile/ChangePasswordForm";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -10,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useBranding } from "@/hooks/use-branding";
 import { isPasswordChangeRequired } from "@/lib/api-error";
 import { currentUserQueryOptions, logout } from "@/lib/auth-api";
+import { resolveBrandName } from "@/lib/branding";
 
 export const Route = createFileRoute("/change-password")({
 	beforeLoad: async ({ context: { queryClient } }) => {

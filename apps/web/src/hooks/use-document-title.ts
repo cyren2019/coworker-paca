@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { resolveBrandName } from "@/components/app-shell/branding-effects";
 import { useBranding } from "@/hooks/use-branding";
+import { resolveBrandName } from "@/lib/branding";
 import { MAX_DISPLAYED_UNREAD_COUNT } from "@/lib/notification-api";
 import { projectQueryOptions } from "@/lib/project-api";
 

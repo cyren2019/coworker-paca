@@ -1,16 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
-	DEFAULT_TITLE,
-	darken,
-	foregroundFor,
-	hexToRgb,
+	DEFAULT_BRAND_NAME,
 	resolveBrandName,
-	rgbToHex,
-} from "./branding-effects";
+} from "@/lib/branding";
+import { darken, foregroundFor, hexToRgb, rgbToHex } from "./branding-effects";
 
-describe("DEFAULT_TITLE", () => {
+describe("DEFAULT_BRAND_NAME", () => {
 	it("is the Coworker product name", () => {
-		expect(DEFAULT_TITLE).toBe("Coworker");
+		expect(DEFAULT_BRAND_NAME).toBe("Coworker");
 	});
 });
 
