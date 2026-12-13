@@ -1,5 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { darken, foregroundFor, hexToRgb, rgbToHex } from "./branding-effects";
+import {
+	DEFAULT_TITLE,
+	darken,
+	foregroundFor,
+	hexToRgb,
+	resolveBrandName,
+	rgbToHex,
+} from "./branding-effects";
+
+describe("DEFAULT_TITLE", () => {
+	it("is the Coworker product name", () => {
+		expect(DEFAULT_TITLE).toBe("Coworker");
+	});
+});
+
+describe("resolveBrandName", () => {
+	it("falls back to the default title when no brand is configured", () => {
+		expect(resolveBrandName(undefined)).toBe("Coworker");
+		expect(resolveBrandName(null)).toBe("Coworker");
+		expect(resolveBrandName("")).toBe("Coworker");
+	});
+
+	it("keeps an admin-configured brand name", () => {
+		expect(resolveBrandName("Acme")).toBe("Acme");
+	});
+});
 
 describe("hexToRgb", () => {
 	it("parses a lowercase hex color", () => {

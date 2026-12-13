@@ -1,5 +1,6 @@
 import { BookOpen, Bot, Puzzle } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { resolveBrandName } from "@/components/app-shell/branding-effects";
 import { GitHubIcon } from "@/components/icons/github-icon";
 import { useBranding } from "@/hooks/use-branding";
 
@@ -53,7 +54,7 @@ export function BrandPanel() {
 						/>
 					</div>
 					<span className="text-xl font-bold tracking-tight text-white">
-						{brandName ?? "paca"}
+						{resolveBrandName(brandName)}
 					</span>
 					{brandName ? null : (
 						<span className="rounded-full border border-white/20 bg-white/8 px-2 py-0.5 text-xs font-semibold uppercase tracking-widest text-white/60">
