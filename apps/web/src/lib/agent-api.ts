@@ -164,11 +164,11 @@ export type ACPProvider =
  * Presentation metadata for one ACP provider.
  *
  * `requiresCommand`: the bridge has no default launch command for it, so the
- * form must ask for one ("custom", and "dsh" whose upstream ships no
- * executable).
- * `experimental`: upstream support is not yet settled (dsh's ACP package is
- * alpha). Presentation only — it never changes validation, and the API
- * accepts experimental providers the same way.
+ * form must ask for one ("custom" only — every named provider, dsh included,
+ * resolves a pinned default; see ADR-0005).
+ * `experimental`: upstream support is not yet settled (dsh's upstream ACP
+ * support is still a release candidate). Presentation only — it never changes
+ * validation, and the API accepts experimental providers the same way.
  */
 export interface ACPProviderInfo {
 	value: ACPProvider;
@@ -184,7 +184,7 @@ export const ACP_PROVIDERS: readonly ACPProviderInfo[] = [
 	{ value: "goose", requiresCommand: false, experimental: false },
 	{ value: "opencode", requiresCommand: false, experimental: false },
 	{ value: "pi", requiresCommand: false, experimental: false },
-	{ value: "dsh", requiresCommand: true, experimental: true },
+	{ value: "dsh", requiresCommand: false, experimental: true },
 	{ value: "custom", requiresCommand: true, experimental: false },
 ];
 
