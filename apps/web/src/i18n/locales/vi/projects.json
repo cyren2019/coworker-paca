@@ -313,7 +313,6 @@
 			"acpProviderExperimentalTag": "Thử nghiệm",
 			"acpProviderHintPi": "pi phải được cài đặt sẵn trên máy này — bộ chuyển đổi pi-acp chỉ khởi chạy pi, không cài đặt nó.",
 			"acpProviderHintDsh": "Hỗ trợ ACP của dsh vẫn là bản ứng viên phát hành (rc). Đã có lệnh khởi chạy mặc định, nên bạn không cần nhập.",
-			"acpCommandHintDsh": "Cầu nối chạy lệnh dsh mặc định đã ghim; lệnh được lưu ở đây sẽ bị bỏ qua.",
 			"acpCommandLabel": "Lệnh",
 			"acpCommandPlaceholder": "npx -y my-acp-server",
 			"acpCommandHint": "Lệnh cách nhau bằng dấu cách, dùng để khởi chạy máy chủ ACP của bạn.",

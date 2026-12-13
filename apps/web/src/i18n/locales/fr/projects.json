@@ -313,7 +313,6 @@
 			"acpProviderExperimentalTag": "Expérimental",
 			"acpProviderHintPi": "pi doit déjà être installé sur cette machine — l'adaptateur pi-acp ne fait que le lancer, il ne l'installe pas.",
 			"acpProviderHintDsh": "La prise en charge ACP de dsh est encore une version candidate (rc). Une commande de lancement par défaut est fournie : vous n'avez rien à saisir.",
-			"acpCommandHintDsh": "Le pont lance une commande dsh par défaut épinglée ; une commande enregistrée ici est ignorée.",
 			"acpCommandLabel": "Commande",
 			"acpCommandPlaceholder": "npx -y my-acp-server",
 			"acpCommandHint": "Commande séparée par des espaces utilisée pour lancer votre serveur ACP.",

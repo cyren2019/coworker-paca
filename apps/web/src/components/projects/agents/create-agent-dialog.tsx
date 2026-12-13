@@ -925,9 +925,7 @@ export function CreateAgentDialog({
 											onChange={(e) => setAcpCommand(e.target.value)}
 										/>
 										<p className="text-xs text-muted-foreground">
-											{acpProvider === "custom"
-												? t("agents.createDialog.acpCommandHint")
-												: t("agents.createDialog.acpCommandHintDsh")}
+											{t("agents.createDialog.acpCommandHint")}
 										</p>
 									</div>
 								)}

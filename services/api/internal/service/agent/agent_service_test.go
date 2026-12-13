@@ -1075,9 +1075,6 @@ func TestUpdateAgent_ACPDshNeedsNoCommand(t *testing.T) {
 		ACPProvider: &dsh,
 	})
 	assert.NoError(t, err)
-	if err != nil {
-		return
-	}
 	assert.Equal(t, agentdom.ACPProviderDsh, *result.ACPProvider)
 
 	// A caller may still store one; the bridge ignores it in favour of the
@@ -1088,9 +1085,6 @@ func TestUpdateAgent_ACPDshNeedsNoCommand(t *testing.T) {
 		ACPCommand:  cmd,
 	})
 	assert.NoError(t, err)
-	if err != nil {
-		return
-	}
 	assert.Equal(t, cmd, result.ACPCommand)
 }
 
@@ -3712,9 +3706,6 @@ func TestCreateAgent_ACPDshProviderNeedsNoCommand(t *testing.T) {
 		RoleIDs:     []uuid.UUID{projectRoleID},
 	})
 	assert.NoError(t, err)
-	if err != nil {
-		return
-	}
 	assert.Equal(t, agentdom.ACPProviderDsh, *result.ACPProvider)
 	assert.Empty(t, result.ACPCommand)
 }

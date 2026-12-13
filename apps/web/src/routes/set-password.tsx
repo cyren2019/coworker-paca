@@ -2,12 +2,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { PartyPopper, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { resolveBrandName } from "@/components/app-shell/branding-effects";
 import { SetPasswordForm } from "@/components/auth/SetPasswordForm";
 import LanguageToggle from "@/components/LanguageToggle";
 import ThemeToggle from "@/components/ThemeToggle";
 import { buttonVariants } from "@/components/ui/button";
 import { useBranding } from "@/hooks/use-branding";
+import { resolveBrandName } from "@/lib/branding";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/set-password")({

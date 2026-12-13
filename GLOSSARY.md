@@ -1,4 +1,6 @@
-# Paca
+# Coworker
+
+Coworker is a fork of Paca. This glossary keeps Paca's vocabulary unchanged.
 
 A self-hosted project-management platform where human and AI members of a Scrum team work on the same board. One bounded context shared by `apps/web`, `apps/mcp`, and `services/api`; the services are runtime surfaces, not separate contexts.
 

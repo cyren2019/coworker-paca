@@ -20,5 +20,6 @@ That premise no longer holds. `@deepseek-ai/dsh` publishes a `dsh` binary and do
 ## Consequences
 
 - Every comment and document that repeats "no executable entry point" is now wrong and must be corrected — `provider.go`, the provider tests, `api-design.md`, `overview.md`, and the web metadata comment.
+- The comment in migration `000106` still records the old command-requiring premise. The run-once convention leaves applied migrations exactly as they are, so the corrected record lives here and in `docs/ai-agent/*`, not in an edited migration file.
 - The dsh create form no longer asks for a command, so the ACP command field only appears for `custom`.
 - If upstream changes its ACP subcommand, the pinned version is the single place to update, as with the other adapters.

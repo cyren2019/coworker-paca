@@ -430,7 +430,7 @@
 		"general": {
 			"title": "General",
 			"brandNameLabel": "Nombre de la marca",
-			"brandNamePlaceholder": "Paca",
+			"brandNamePlaceholder": "Coworker",
 			"colorsLabel": "Color principal",
 			"colorsDescription": "Elige un color de acento para los botones y elementos destacados de la aplicación; se ajusta automáticamente para el modo claro y oscuro.",
 			"colorPresets": {

@@ -430,7 +430,7 @@
 		"general": {
 			"title": "通用",
 			"brandNameLabel": "品牌名称",
-			"brandNamePlaceholder": "Paca",
+			"brandNamePlaceholder": "Coworker",
 			"colorsLabel": "主色调",
 			"colorsDescription": "选择整个应用中按钮和高亮元素使用的强调色，系统会自动适配浅色和深色模式。",
 			"colorPresets": {

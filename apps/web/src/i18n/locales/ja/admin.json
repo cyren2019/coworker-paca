@@ -430,7 +430,7 @@
 		"general": {
 			"title": "一般",
 			"brandNameLabel": "ブランド名",
-			"brandNamePlaceholder": "Paca",
+			"brandNamePlaceholder": "Coworker",
 			"colorsLabel": "プライマリカラー",
 			"colorsDescription": "アプリ全体のボタンやハイライトに使うアクセントカラーを選択します。ライトモードとダークモードに合わせて自動的に調整されます。",
 			"colorPresets": {

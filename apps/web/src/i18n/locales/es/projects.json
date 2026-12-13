@@ -313,7 +313,6 @@
 			"acpProviderExperimentalTag": "Experimental",
 			"acpProviderHintPi": "pi debe estar ya instalado en esta máquina — el adaptador pi-acp solo lo inicia, no lo instala.",
 			"acpProviderHintDsh": "La compatibilidad ACP de dsh todavía es una versión candidata (rc). Se proporciona un comando de inicio predeterminado, así que no necesitas escribir uno.",
-			"acpCommandHintDsh": "El puente lanza un comando dsh predeterminado fijado; un comando guardado aquí se ignora.",
 			"acpCommandLabel": "Comando",
 			"acpCommandPlaceholder": "npx -y my-acp-server",
 			"acpCommandHint": "Comando separado por espacios usado para iniciar tu servidor ACP.",

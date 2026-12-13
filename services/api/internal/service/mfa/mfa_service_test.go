@@ -12,7 +12,6 @@ import (
 	mfadom "github.com/Paca-AI/api/internal/domain/mfa"
 	roledom "github.com/Paca-AI/api/internal/domain/role"
 	ssodom "github.com/Paca-AI/api/internal/domain/sso"
-	settingsdom "github.com/Paca-AI/api/internal/domain/settings"
 	userdom "github.com/Paca-AI/api/internal/domain/user"
 	"github.com/Paca-AI/api/internal/platform/secret"
 	"github.com/Paca-AI/api/internal/platform/totp"
@@ -299,9 +298,6 @@ func TestBeginIssuerDefaultsToTheBrandName(t *testing.T) {
 	}
 	if !strings.Contains(uri, "issuer=Coworker") {
 		t.Fatalf("provisioning URI = %q, want issuer=Coworker", uri)
-	}
-	if settingsdom.DefaultBrandName != "Coworker" {
-		t.Fatalf("DefaultBrandName = %q, want Coworker", settingsdom.DefaultBrandName)
 	}
 }
 

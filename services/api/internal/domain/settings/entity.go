@@ -13,6 +13,8 @@ import (
 // overridden: the push notification title, the MFA/TOTP issuer, the passkey
 // relying-party name and the seeded agent bot. An admin-configured
 // WorkspaceSettings.BrandName always wins; this is only the fallback.
+// It mirrors the web's DEFAULT_BRAND_NAME (apps/web/src/lib/branding.ts);
+// the two runtimes cannot share one constant, so change them together.
 const DefaultBrandName = "Coworker"
 
 // WorkspaceSettings is the singleton branding row. Image fields hold

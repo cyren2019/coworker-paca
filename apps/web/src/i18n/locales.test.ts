@@ -104,9 +104,9 @@ describe("locale JSON structure", () => {
 });
 
 // The create-agent dialog's type hints are how a user learns that pi, OpenCode
-// and dsh live under ACP rather than Provider CLI. English is asserted in the
-// component test; this guards the copy in every other locale, where a missed
-// translation would otherwise only show up when someone switches language.
+// and dsh live under ACP rather than Provider CLI. This guards the copy in
+// every supported locale, including English, where a missed translation would
+// otherwise only show up when someone switches language.
 describe("create-agent dialog type hints", () => {
 	const createDialogFor = (lang: string) =>
 		((localesByLang[lang]?.projects as Record<string, unknown> | undefined)

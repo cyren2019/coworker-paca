@@ -60,7 +60,6 @@ import {
 	useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { resolveBrandName } from "@/components/app-shell/branding-effects";
 import { FilesSidebarSection } from "@/components/files/files-sidebar-section";
 import {
 	DocFolderFileRows,
@@ -107,6 +106,7 @@ import { useThemeMode } from "@/hooks/use-theme-mode";
 import { useViewportBand } from "@/hooks/use-viewport-band";
 import { ApiErrorCode, getApiErrorCode } from "@/lib/api-error";
 import { currentUserQueryOptions } from "@/lib/auth-api";
+import { resolveBrandName } from "@/lib/branding";
 import {
 	createDocument,
 	createFolder,
