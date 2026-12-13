@@ -313,7 +313,6 @@
 			"acpProviderExperimentalTag": "Experimental",
 			"acpProviderHintPi": "pi must already be installed on this machine — the pi-acp adapter only launches pi, it does not install it.",
 			"acpProviderHintDsh": "dsh's upstream ACP support is still a release candidate (rc). A default launch command is provided, so you don't need to enter one.",
-			"acpCommandHintDsh": "The bridge launches a pinned default dsh command; a command stored here is ignored.",
 			"acpCommandLabel": "Command",
 			"acpCommandPlaceholder": "npx -y my-acp-server",
 			"acpCommandHint": "Space-separated command used to launch your ACP server.",

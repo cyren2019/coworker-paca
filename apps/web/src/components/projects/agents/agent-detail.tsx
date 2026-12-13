@@ -681,9 +681,7 @@ function OverviewTab({
 								disabled={!canWrite}
 							/>
 							<p className="text-xs text-muted-foreground">
-								{acpProviderSelect === "dsh"
-									? t("agents.createDialog.acpCommandHintDsh")
-									: t("agents.detail.overview.acpCommandHint")}
+								{t("agents.detail.overview.acpCommandHint")}
 							</p>
 						</div>
 					)}
