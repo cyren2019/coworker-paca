@@ -99,10 +99,10 @@ Every agent has an `agent_type` of `llm` (default) or `acp`, fixed at creation. 
 
 ### ACP providers
 
-An `acp` agent names one provider in `acp_provider`: `claude-code`, `codex`, `gemini-cli`, `goose`, `opencode`, `pi`, `dsh`, or `custom`. The bridge resolves a named provider's launch command itself, so only `custom` and `dsh` require the user to supply `acp_command`.
+An `acp` agent names one provider in `acp_provider`: `claude-code`, `codex`, `gemini-cli`, `goose`, `opencode`, `pi`, `dsh`, or `custom`. The bridge resolves a named provider's launch command itself, so only `custom` requires the user to supply `acp_command` (a named provider's default also wins over a stored one).
 
 - **pi** launches the `pi-acp` adapter (`npx -y pi-acp@0.0.36`, the version the bridge pins), which spawns pi over stdio. pi itself must already be installed and configured on the user's machine — the adapter is only a shell around it. See the bridge README's pi section.
-- **dsh** (DeepSeek Harness) is **experimental**: its upstream ACP package is alpha and has no executable entry point we can verify, so it has no default command and the user must point `acp_command` at an entry point their installed version exposes. The experimental marker is presentation-only; it does not change validation.
+- **dsh** (DeepSeek Harness) is **experimental**: upstream's ACP support is still a release candidate, so the marker stays. The bridge nevertheless resolves a pinned default command — `npx -y @deepseek-ai/dsh@0.2.2-rc.5 --profile acp` — so the user supplies no `acp_command`, and a stored one is ignored. The marker is presentation-only; it does not change validation. See [ADR-0005](../adr/0005-dsh-has-an-acp-entry-point.md).
 - **hermes** is out of scope: no ACP server is published for it, so supporting it would mean building and maintaining our own adapter. See [ADR-0001](../adr/0001-harnesses-are-acp-providers.md).
 
 Built-in providers — including pi and dsh — are not injected with Paca's MCP servers or skills; that configuration stays with the user's own CLI, per ADR-0001.
