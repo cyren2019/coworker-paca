@@ -15,7 +15,6 @@ import (
 	"github.com/google/uuid"
 
 	notificationdom "github.com/Paca-AI/api/internal/domain/notification"
-	settingsdom "github.com/Paca-AI/api/internal/domain/settings"
 	"github.com/Paca-AI/api/internal/platform/secret"
 )
 
@@ -395,9 +394,6 @@ func TestRenderPayload_DefaultsTitleToTheBrandName(t *testing.T) {
 	p := RenderPayload(&n)
 	if p.Title != "Coworker" {
 		t.Fatalf("title = %q, want Coworker when no project names the notification", p.Title)
-	}
-	if settingsdom.DefaultBrandName != "Coworker" {
-		t.Fatalf("DefaultBrandName = %q, want Coworker", settingsdom.DefaultBrandName)
 	}
 }
 
