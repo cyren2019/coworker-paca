@@ -286,7 +286,7 @@
 			"agentTypeLLM": "LLM（APIキー）",
 			"agentTypeLLMHint": "Pacaがモデル API を直接呼び出し、Paca をホストしているサーバー上のサンドボックス化されたコンテナでエージェントを実行します。",
 			"agentTypeACP": "ACP（ローカルCLI）",
-			"agentTypeACPHint": "自分で実行するコーディングCLI（Claude Code、Codex、Gemini CLI、OpenCode、pi、dsh、またはカスタムACPサーバー）に処理を委任します。",
+			"agentTypeACPHint": "自分で実行するコーディングCLI（Claude Code、Codex、Gemini CLI、OpenCode、pi、dsh（実験的）、またはカスタムACPサーバー）に処理を委任します。",
 			"agentTypeProviderCLI": "プロバイダーCLI",
 			"agentTypeProviderCLIHint": "Pacaがホストする静的環境内でClaude Code、Codex、Cursor、またはGemini CLIを実行し、LLMエージェントと同じ方法で制御します。pi、OpenCode、dshはACPで利用できます。",
 			"agentTypeProviderCLIGlobalDisabledHint": "プロジェクトエージェントでのみ利用可能です。プロジェクトの「エージェント」ページから作成してください。",

@@ -286,7 +286,7 @@
 			"agentTypeLLM": "LLM (clé API)",
 			"agentTypeLLMHint": "Paca appelle directement l'API d'un modèle et exécute l'agent dans un conteneur isolé sur le serveur hébergeant Paca.",
 			"agentTypeACP": "ACP (CLI locale)",
-			"agentTypeACPHint": "Délègue à une CLI de code que vous exécutez vous-même — Claude Code, Codex, Gemini CLI, OpenCode, pi, dsh ou un serveur ACP personnalisé.",
+			"agentTypeACPHint": "Délègue à une CLI de code que vous exécutez vous-même — Claude Code, Codex, Gemini CLI, OpenCode, pi, dsh (expérimental) ou un serveur ACP personnalisé.",
 			"agentTypeProviderCLI": "CLI fournisseur",
 			"agentTypeProviderCLIHint": "Exécute Claude Code, Codex, Cursor ou Gemini CLI dans un environnement statique hébergé par Paca, contrôlé de la même façon qu'un agent LLM. pi, OpenCode et dsh sont disponibles dans ACP.",
 			"agentTypeProviderCLIGlobalDisabledHint": "Disponible uniquement pour les agents de projet. Créez cet agent depuis la page Agents d'un projet.",

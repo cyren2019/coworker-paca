@@ -308,7 +308,7 @@
 			"agentTypeLLM": "LLM (API-ключ)",
 			"agentTypeLLMHint": "Paca напрямую обращается к API модели и запускает агента в изолированном контейнере на сервере, на котором размещён Paca.",
 			"agentTypeACP": "ACP (локальный CLI)",
-			"agentTypeACPHint": "Делегирует работу CLI для кода, который вы запускаете сами, — Claude Code, Codex, Gemini CLI, OpenCode, pi, dsh или пользовательский ACP-сервер.",
+			"agentTypeACPHint": "Делегирует работу CLI для кода, который вы запускаете сами, — Claude Code, Codex, Gemini CLI, OpenCode, pi, dsh (экспериментальный) или пользовательский ACP-сервер.",
 			"agentTypeProviderCLI": "CLI провайдера",
 			"agentTypeProviderCLIHint": "Запускает Claude Code, Codex, Cursor или Gemini CLI в статичном окружении, размещённом Paca, управляемом так же, как LLM-агент. pi, OpenCode и dsh доступны в ACP.",
 			"agentTypeProviderCLIGlobalDisabledHint": "Доступно только для агентов проекта. Создайте этого агента на странице «Агенты» проекта.",

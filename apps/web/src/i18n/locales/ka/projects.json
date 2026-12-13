@@ -286,7 +286,7 @@
 			"agentTypeLLM": "LLM (API გასაღები)",
 			"agentTypeLLMHint": "Paca პირდაპირ იძახებს მოდელის API-ს და აგენტს უშვებს სენდბოქს-კონტეინერში იმ სერვერზე, სადაც Paca მუშაობს.",
 			"agentTypeACP": "ACP (ლოკალური CLI)",
-			"agentTypeACPHint": "სამუშაოს გადასცემს კოდირების CLI-ს, რომელსაც თავად უშვებთ — Claude Code, Codex, Gemini CLI, OpenCode, pi, dsh ან საკუთარი ACP სერვერი.",
+			"agentTypeACPHint": "სამუშაოს გადასცემს კოდირების CLI-ს, რომელსაც თავად უშვებთ — Claude Code, Codex, Gemini CLI, OpenCode, pi, dsh (ექსპერიმენტული) ან საკუთარი ACP სერვერი.",
 			"agentTypeProviderCLI": "პროვაიდერის CLI",
 			"agentTypeProviderCLIHint": "უშვებს Claude Code-ს, Codex-ს, Cursor-ს ან Gemini CLI-ს Paca-ს მიერ განთავსებულ სტატიკურ გარემოში და იმართება ისევე, როგორც LLM აგენტი. pi, OpenCode და dsh ხელმისაწვდომია ACP-ში.",
 			"agentTypeProviderCLIGlobalDisabledHint": "ხელმისაწვდომია მხოლოდ პროექტის აგენტებისთვის. შექმენით ის პროექტის „აგენტების“ გვერდიდან.",
