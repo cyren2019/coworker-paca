@@ -146,13 +146,61 @@ export interface AgentEnvVar {
 }
 
 export type AgentType = "llm" | "acp" | "provider_cli";
+
+// ACPProvider values. Keep in sync with the API's agentdom.ValidACPProviders,
+// the ck_agents_acp_provider migration, and apps/acp-bridge's provider
+// registry.
 export type ACPProvider =
 	| "claude-code"
 	| "codex"
 	| "gemini-cli"
 	| "goose"
 	| "opencode"
+	| "pi"
+	| "dsh"
 	| "custom";
+
+/**
+ * Presentation metadata for one ACP provider.
+ *
+ * `requiresCommand`: the bridge has no default launch command for it, so the
+ * form must ask for one ("custom", and "dsh" whose upstream ships no
+ * executable).
+ * `experimental`: upstream support is not yet settled (dsh's ACP package is
+ * alpha). Presentation only — it never changes validation, and the API
+ * accepts experimental providers the same way.
+ */
+export interface ACPProviderInfo {
+	value: ACPProvider;
+	requiresCommand: boolean;
+	experimental: boolean;
+}
+
+/** The providers the create-agent dialog offers, in display order. */
+export const ACP_PROVIDERS: readonly ACPProviderInfo[] = [
+	{ value: "claude-code", requiresCommand: false, experimental: false },
+	{ value: "codex", requiresCommand: false, experimental: false },
+	{ value: "gemini-cli", requiresCommand: false, experimental: false },
+	{ value: "goose", requiresCommand: false, experimental: false },
+	{ value: "opencode", requiresCommand: false, experimental: false },
+	{ value: "pi", requiresCommand: false, experimental: false },
+	{ value: "dsh", requiresCommand: true, experimental: true },
+	{ value: "custom", requiresCommand: true, experimental: false },
+];
+
+const ACP_PROVIDER_INFO = new Map(
+	ACP_PROVIDERS.map((p): [ACPProvider, ACPProviderInfo] => [p.value, p]),
+);
+
+/** Whether picking this provider requires the user to supply a command. */
+export function acpProviderRequiresCommand(provider: ACPProvider): boolean {
+	return ACP_PROVIDER_INFO.get(provider)?.requiresCommand ?? true;
+}
+
+/** Whether this provider is marked experimental (presentation only). */
+export function isACPProviderExperimental(provider: ACPProvider): boolean {
+	return ACP_PROVIDER_INFO.get(provider)?.experimental ?? false;
+}
 
 // CLIProvider names which coding CLI Goose itself shells out to *inside*
 // agent-runner's own sandbox/environment container (Goose's "CLI providers"

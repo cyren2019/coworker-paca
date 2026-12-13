@@ -90,6 +90,7 @@ export function connectSocket(): Socket {
 	// a reload: refresh the session and reconnect ourselves.
 	socket.on("connect", () => {
 		recoveryAttempt = 0;
+		noteFirstConnection();
 	});
 
 	// Only when socket.io has given up (`active` false, i.e. the handshake was
@@ -144,6 +145,9 @@ export function disconnectSocket(): void {
 	recoveryTimer = undefined;
 	recoveryAttempt = 0;
 	recoveringSocket = null;
+	// A fresh socket (e.g. after signing out and back in) must start out
+	// "connecting", so the first-connection notification can fire again.
+	hasEverConnected = false;
 	if (socket) {
 		socket.disconnect();
 		socket = null;
@@ -248,6 +252,30 @@ async function reauthenticate(): Promise<void> {
 /** Returns the current socket instance, or null if not connected. */
 export function getSocket(): Socket | null {
 	return socket;
+}
+
+/**
+ * Notified once, the first time the socket connects. The Status Bar uses it
+ * to start listening to a socket that did not exist when it mounted: the
+ * authenticated layout creates the socket in its own mount effect, after its
+ * children have rendered (story 15's "connecting" must not get stuck).
+ */
+let hasEverConnected = false;
+const firstConnectionListeners = new Set<() => void>();
+
+function noteFirstConnection() {
+	if (hasEverConnected) return;
+	hasEverConnected = true;
+	for (const listener of firstConnectionListeners) listener();
+}
+
+/** Subscribe to the first successful connection. Returns an unsubscribe
+ *  function. */
+export function onSocketFirstConnect(listener: () => void): () => void {
+	firstConnectionListeners.add(listener);
+	return () => {
+		firstConnectionListeners.delete(listener);
+	};
 }
 
 // Reference counts of active `joinProject` callers per projectId. Multiple

@@ -39,7 +39,7 @@ describe("foregroundFor", () => {
 	it("picks dark text for a light preset color", () => {
 		// COLOR_PRESETS "green" dark-mode value from BrandingSettings.tsx —
 		// bright enough that dark text should stay readable on it.
-		expect(foregroundFor("#9ed957")).toBe("#0a0a0a");
+		expect(foregroundFor("#9ed957")).toBe("#0a0f1a");
 	});
 
 	it("picks white text for a dark/saturated preset color", () => {

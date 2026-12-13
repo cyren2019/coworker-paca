@@ -102,7 +102,7 @@ export function SetPasswordForm({
 			<div className="space-y-1.5">
 				<Label
 					htmlFor="new-password"
-					className="text-xs font-semibold uppercase tracking-wide text-(--sea-ink)"
+					className="text-xs font-semibold uppercase tracking-wide text-foreground"
 				>
 					{t("setPassword.fields.newPassword")}
 				</Label>
@@ -135,7 +135,7 @@ export function SetPasswordForm({
 					<button
 						type="button"
 						onClick={() => setShowNewPassword((current) => !current)}
-						className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-(--sea-ink-soft) transition-colors hover:text-(--sea-ink)"
+						className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-muted-foreground transition-colors hover:text-foreground"
 						aria-label={
 							showNewPassword
 								? t("setPassword.aria.hideNewPassword")
@@ -158,7 +158,7 @@ export function SetPasswordForm({
 						{newPasswordError}
 					</p>
 				) : (
-					<p className="mt-1 text-xs text-(--sea-ink-soft)">
+					<p className="mt-1 text-xs text-muted-foreground">
 						{t("setPassword.fields.newPasswordHint")}
 					</p>
 				)}
@@ -167,7 +167,7 @@ export function SetPasswordForm({
 			<div className="space-y-1.5">
 				<Label
 					htmlFor="confirm-password"
-					className="text-xs font-semibold uppercase tracking-wide text-(--sea-ink)"
+					className="text-xs font-semibold uppercase tracking-wide text-foreground"
 				>
 					{t("setPassword.fields.confirmPassword")}
 				</Label>
@@ -199,7 +199,7 @@ export function SetPasswordForm({
 					<button
 						type="button"
 						onClick={() => setShowConfirmPassword((current) => !current)}
-						className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-(--sea-ink-soft) transition-colors hover:text-(--sea-ink)"
+						className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-muted-foreground transition-colors hover:text-foreground"
 						aria-label={
 							showConfirmPassword
 								? t("setPassword.aria.hideConfirmPassword")

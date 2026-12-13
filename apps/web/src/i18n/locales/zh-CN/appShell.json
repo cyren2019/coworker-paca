@@ -130,5 +130,34 @@
 			"tasks": "任务",
 			"people": "成员"
 		}
+	},
+	"activityBar": {
+		"label": "活动栏",
+		"home": "主页",
+		"myWork": "我的工作",
+		"conversations": "对话",
+		"files": "文件",
+		"project": "当前项目",
+		"admin": "管理"
+	},
+	"bottomPanel": {
+		"label": "智能体对话",
+		"collapse": "折叠",
+		"expand": "展开",
+		"openConversations": "打开对话",
+		"conversations": "对话",
+		"newConversation": "新对话",
+		"untitledConversation": "未命名对话",
+		"noConversations": "暂无对话"
+	},
+	"statusBar": {
+		"connected": "已连接",
+		"connecting": "正在连接",
+		"disconnected": "未连接",
+		"reconnect": "重新连接",
+		"project": "项目：{{name}}",
+		"running_one": "{{count}} 个对话正在运行",
+		"running_other": "{{count}} 个对话正在运行",
+		"version": "版本"
 	}
 }

@@ -130,5 +130,34 @@
 			"tasks": "Tasks",
 			"people": "People"
 		}
+	},
+	"activityBar": {
+		"label": "Activity Bar",
+		"home": "Home",
+		"myWork": "My work",
+		"conversations": "Conversations",
+		"files": "Files",
+		"project": "Current project",
+		"admin": "Administration"
+	},
+	"bottomPanel": {
+		"label": "Agent conversations",
+		"collapse": "Collapse",
+		"expand": "Expand",
+		"openConversations": "Open conversations",
+		"conversations": "Conversations",
+		"newConversation": "New conversation",
+		"untitledConversation": "Untitled conversation",
+		"noConversations": "No conversations yet"
+	},
+	"statusBar": {
+		"connected": "Connected",
+		"connecting": "Connecting",
+		"disconnected": "Disconnected",
+		"reconnect": "Reconnect",
+		"project": "Project: {{name}}",
+		"running_one": "{{count}} conversation running",
+		"running_other": "{{count}} conversations running",
+		"version": "Version"
 	}
 }

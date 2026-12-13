@@ -4,26 +4,37 @@ import {
 	createFileRoute,
 	Outlet,
 	redirect,
+	useParams,
 	useRouterState,
 } from "@tanstack/react-router";
 import { type CSSProperties, lazy, Suspense, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 
+import { ActivityBar } from "@/components/app-shell/activity-bar";
 import { AppSidebar } from "@/components/app-shell/app-sidebar";
+import {
+	BOTTOM_PANEL_OPEN_KEY,
+	resolveConversationPresentation,
+} from "@/components/app-shell/bottom-panel-state";
 import { GlobalSearchDialog } from "@/components/app-shell/global-search";
 import { NotificationBell } from "@/components/app-shell/notification-bell";
+import { StatusBar } from "@/components/app-shell/status-bar";
+import { WorkbenchLayout } from "@/components/app-shell/workbench-layout";
 import { RouteErrorComponent } from "@/components/route-error-boundary";
-import {
-	SidebarInset,
-	SidebarProvider,
-	SidebarTrigger,
-} from "@/components/ui/sidebar";
+import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { useNotificationCatchUp } from "@/hooks/use-notification-catch-up";
+import { usePersistedFlag } from "@/hooks/use-persisted-flag";
+import { useViewportBand } from "@/hooks/use-viewport-band";
 import { onTokenRefreshed } from "@/lib/api-client";
 import { isPasswordChangeRequired } from "@/lib/api-error";
 import { currentUserQueryOptions } from "@/lib/auth-api";
 import { isDoNotDisturbActive } from "@/lib/do-not-disturb";
 import { playNotificationSound } from "@/lib/notification-sound";
-import { SIDEBAR_PANE, usePaneWidth } from "@/lib/pane-width";
+import {
+	BOTTOM_PANEL_PANE,
+	SIDEBAR_PANE,
+	usePaneWidth,
+} from "@/lib/pane-width";
 import { PluginRegistryProvider } from "@/lib/plugins/registry";
 import { type PushSettings, pushSettingsQueryOptions } from "@/lib/push-api";
 import { ShortcutProvider } from "@/lib/shortcuts/provider";
@@ -41,6 +52,15 @@ import { cn } from "@/lib/utils";
 const GlobalAIChatFloat = lazy(() =>
 	import("@/components/projects/ai-chat-float-global").then((m) => ({
 		default: m.GlobalAIChatFloat,
+	})),
+);
+
+// Same reasoning as the float above: the Bottom Panel starts closed, and most
+// loads never open it, so its conversation surface (which pulls in the chat
+// thread and the agent/conversation stack) stays out of the entry chunk.
+const BottomPanelConversations = lazy(() =>
+	import("@/components/app-shell/bottom-panel-conversations").then((m) => ({
+		default: m.BottomPanelConversations,
 	})),
 );
 
@@ -89,10 +109,27 @@ export const Route = createFileRoute("/_authenticated")({
 });
 
 function AuthenticatedLayout() {
+	const { t } = useTranslation("appShell");
 	const queryClient = useQueryClient();
 	const { data: user } = useQuery(currentUserQueryOptions);
 	const pathname = useRouterState({ select: (s) => s.location.pathname });
+	// Mirrors AppSidebar/useDocumentTitle: read the active project id from
+	// whatever route is mounted instead of parsing the pathname.
+	const { projectId: routeProjectId } = useParams({ strict: false });
+	// Each pane is read once here and threaded down as props: the embedded
+	// sidebar's resize handle and the workbench frame's panel handle must
+	// share the same live width, and the narrow band has neither pane.
 	const sidebarPane = usePaneWidth(SIDEBAR_PANE);
+	const panelPane = usePaneWidth(BOTTOM_PANEL_PANE);
+	const band = useViewportBand();
+	// The narrow band keeps today's presentation: the single mobile sidebar
+	// sheet and the floating chat. Wider bands get the Workbench chrome.
+	const isNarrow = band === "narrow";
+	const presentation = resolveConversationPresentation(band);
+	const [panelOpen, setPanelOpen] = usePersistedFlag(
+		BOTTOM_PANEL_OPEN_KEY,
+		false,
+	);
 	// Global agent chat is available everywhere except inside a project
 	// (project pages already mount their own project-scoped AIChatFloat, see
 	// routes/_authenticated/projects/$projectId.tsx) or on the global
@@ -104,9 +141,19 @@ function AuthenticatedLayout() {
 		enabled: !!user,
 		staleTime: 5 * 60_000,
 	});
+	const onProjectRoute = PROJECT_ROUTE_RE.test(pathname);
 	const showGlobalChat =
 		!!user &&
-		!PROJECT_ROUTE_RE.test(pathname) &&
+		presentation === "float" &&
+		!onProjectRoute &&
+		!CONVERSATIONS_ROUTE_RE.test(pathname);
+	// The Bottom Panel holds agent conversations above the narrow band. It is
+	// hidden on the Conversations page itself, which already owns the full
+	// conversation UI.
+	const panelProjectId = onProjectRoute ? (routeProjectId ?? null) : null;
+	const canShowPanel =
+		presentation === "panel" &&
+		!!user &&
 		!CONVERSATIONS_ROUTE_RE.test(pathname);
 
 	useEffect(() => {
@@ -177,11 +224,33 @@ function AuthenticatedLayout() {
 						{ "--sidebar-width": `${sidebarPane.width}px` } as CSSProperties
 					}
 				>
-					<AppSidebar />
-					<SidebarInset className="min-w-0 overflow-hidden">
+					<WorkbenchLayout
+						band={band}
+						activityBar={<ActivityBar projectId={panelProjectId} />}
+						sidebar={
+							<AppSidebar embedded={!isNarrow} sidebarPane={sidebarPane} />
+						}
+						statusBar={<StatusBar />}
+						panel={
+							<Suspense fallback={null}>
+								<BottomPanelConversations projectId={panelProjectId} />
+							</Suspense>
+						}
+						panelOpen={canShowPanel && panelOpen}
+						panelPane={panelPane}
+						onTogglePanel={() => setPanelOpen(!panelOpen)}
+					>
 						<header className="flex h-12 shrink-0 items-center gap-2 bg-background border-b border-border/60 px-4 sticky top-0 z-10">
-							<div className="absolute inset-x-0 bottom-0 h-px bg-border/60" />
 							<SidebarTrigger className="-ml-1 text-muted-foreground hover:text-foreground transition-colors" />
+							{canShowPanel && !panelOpen ? (
+								<button
+									type="button"
+									onClick={() => setPanelOpen(true)}
+									className="rounded px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+								>
+									{t("bottomPanel.openConversations")}
+								</button>
+							) : null}
 							{user && (
 								<div className="ml-auto">
 									<NotificationBell />
@@ -205,14 +274,14 @@ function AuthenticatedLayout() {
 								<Outlet />
 							</CatchBoundary>
 						</div>
-					</SidebarInset>
+					</WorkbenchLayout>
+					{user && <GlobalSearchDialog />}
+					{showGlobalChat && (
+						<Suspense fallback={null}>
+							<GlobalAIChatFloat />
+						</Suspense>
+					)}
 				</SidebarProvider>
-				{user && <GlobalSearchDialog />}
-				{showGlobalChat && (
-					<Suspense fallback={null}>
-						<GlobalAIChatFloat />
-					</Suspense>
-				)}
 			</ShortcutProvider>
 		</PluginRegistryProvider>
 	);

@@ -88,6 +88,52 @@ func TestResolveUnknownProviderWithoutExplicitCommandErrors(t *testing.T) {
 	}
 }
 
+func TestResolvePiUsesDefaultCommand(t *testing.T) {
+	// pi-acp is a published executable adapter: pi's own launch command is
+	// fixed, so a named pi provider never consults a caller-supplied command.
+	want := []string{"npx", "-y", "pi-acp@0.0.36"}
+	for _, explicit := range [][]string{nil, {"should-be-ignored"}} {
+		cmd, err := ResolveCommand("pi", explicit)
+		if err != nil {
+			t.Fatalf("ResolveCommand(pi, %v): %v", explicit, err)
+		}
+		if !reflect.DeepEqual(cmd, want) {
+			t.Errorf("ResolveCommand(pi, %v) = %v, want %v", explicit, cmd, want)
+		}
+	}
+}
+
+func TestResolveDshRequiresExplicitCommand(t *testing.T) {
+	// dsh's ACP package is a library with no executable entry point, so its
+	// registry entry deliberately has no default command — exactly like
+	// "custom", the caller must supply one.
+	if _, err := ResolveCommand("dsh", nil); err == nil {
+		t.Fatal("expected an error for dsh with no explicit command")
+	}
+
+	cmd, err := ResolveCommand("dsh", []string{"dsh", "acp"})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	want := []string{"dsh", "acp"}
+	if !reflect.DeepEqual(cmd, want) {
+		t.Fatalf("command = %v, want %v", cmd, want)
+	}
+}
+
+func TestExperimentalMarker(t *testing.T) {
+	// The marker is presentation-only (spec #1 story 9): dsh is experimental,
+	// every settled provider — and an unknown one — is not.
+	if !Experimental("dsh") {
+		t.Error("Experimental(dsh) = false, want true")
+	}
+	for _, provider := range []string{"pi", "goose", "claude-code", "codex", "gemini-cli", "opencode", "custom", "unknown"} {
+		if Experimental(provider) {
+			t.Errorf("Experimental(%q) = true, want false", provider)
+		}
+	}
+}
+
 func TestPermissionModeKnownAndUnknownProviders(t *testing.T) {
 	cases := map[string]string{
 		"claude-code": "bypassPermissions",
@@ -95,6 +141,8 @@ func TestPermissionModeKnownAndUnknownProviders(t *testing.T) {
 		"gemini-cli":  "default",
 		"goose":       "",
 		"opencode":    "",
+		"pi":          "",
+		"dsh":         "",
 		"custom":      "",
 		"unknown":     "",
 	}

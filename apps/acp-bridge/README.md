@@ -3,7 +3,8 @@
 A small local daemon that connects an **ACP-type** Paca AI agent to a coding
 CLI running on your own machine — Claude Code, Codex, Gemini CLI,
 [Goose](https://github.com/block/goose),
-[OpenCode](https://opencode.ai), or a custom
+[OpenCode](https://opencode.ai), [pi](https://github.com/earendil-works/pi),
+**dsh** (DeepSeek Harness, experimental), or a custom
 [Agent Client Protocol](https://agentclientprotocol.com) server. Run it from
 your project's source directory; it spawns the ACP server there and streams
 the conversation back to Paca. Nothing is cloned into a cloud sandbox and no
@@ -12,15 +13,15 @@ receives responses back.
 
 ## Prerequisites
 
-- Node.js (the built-in providers — Claude Code, Codex, Gemini CLI — are
-  launched via `npx`; not needed for Goose, OpenCode, or a custom ACP server
-  that doesn't require it)
+- Node.js (the built-in providers — Claude Code, Codex, Gemini CLI, and pi —
+  are launched via `npx`; not needed for Goose, OpenCode, or a custom ACP
+  server that doesn't require it)
 - Your own local auth for whichever provider you pick — e.g. run
   `claude setup-token` for Claude Code, export `OPENAI_API_KEY` /
   `GEMINI_API_KEY` for Codex/Gemini CLI, or run `goose configure` (or export
-  `GOOSE_PROVIDER`/the provider's own API key env var) for Goose, or run
+  `GOOSE_PROVIDER`/the provider's own API key env var) for Goose, run
   `opencode auth login` (or export your model provider's API key) for
-  OpenCode. This is
+  OpenCode, or configure pi's model providers yourself for pi. This is
   entirely your own local setup, exactly as if you were running that CLI
   yourself — Paca never sees, stores, or forwards this. Likewise, any MCP
   servers or skills you've configured for your local ACP client are used
@@ -140,6 +141,38 @@ OpenCode schemas move servers under `mcp.servers` and use `disabled` instead
 of `enabled`, while still accepting the form above as deprecated — if your
 version rejects it, check the schema at
 [opencode.ai/config.json](https://opencode.ai/config.json).
+
+## pi
+
+Select **pi** as the agent's ACP provider and the bridge launches the
+`pi-acp` adapter (`npx -y pi-acp@0.0.36`, the version the bridge pins) over stdio; that adapter spawns pi itself.
+pi is not installed for you — the adapter is only a shell around it. Install
+and configure it first:
+
+```sh
+npm install -g @earendil-works/pi-coding-agent
+```
+
+pi needs Node.js 22+ and v0.99.0 or newer, and its own model providers/API
+keys configured (`~/.pi/agent/settings.json` or `<project>/.pi/settings.json`).
+If pi is missing, the adapter fails to start and the conversation reports
+that error — that is a local setup problem, not a Paca bug. The `pi-acp`
+adapter is MVP-grade and developed against a specific editor; a protocol gap
+belongs in that adapter, not in provider-specific code here.
+
+pi owns its own tools, MCP servers, and skills, and the bridge injects none.
+
+## dsh (experimental)
+
+Select **dsh** (DeepSeek Harness) as the agent's ACP provider. dsh is
+**experimental**: its upstream ACP package (`@deepseek-ai/dsh-acp-app`) is
+alpha and ships no executable entry point we can verify, so the bridge has no
+default command for it. You must supply one — point it at whichever entry
+point your installed dsh version actually exposes, and Paca stores it as the
+agent's ACP command. Do not guess an `npx` invocation: a wrong one fails in a
+way that is hard to diagnose, while a missing command is refused up front.
+
+dsh owns its own tool/MCP/skill configuration, and the bridge injects none.
 
 ## Tools, MCP servers, skills, and git access
 

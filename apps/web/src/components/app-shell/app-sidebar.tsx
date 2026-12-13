@@ -103,6 +103,7 @@ import { usePermissions } from "@/hooks/use-permissions";
 import { useProjectPermissions } from "@/hooks/use-project-permissions";
 import type { ThemeMode } from "@/hooks/use-theme-mode";
 import { useThemeMode } from "@/hooks/use-theme-mode";
+import { useViewportBand } from "@/hooks/use-viewport-band";
 import { ApiErrorCode, getApiErrorCode } from "@/lib/api-error";
 import { currentUserQueryOptions } from "@/lib/auth-api";
 import {
@@ -132,6 +133,12 @@ import {
 import { projectAvatar } from "@/lib/provider-logos";
 import { createLoadMoreScrollHandler } from "@/lib/scroll-pagination";
 import { cn } from "@/lib/utils";
+import {
+	isPathWithin,
+	reachableAdminDestinations,
+	resolveGlobalSidebarEntries,
+	resolveWorkbenchArea,
+} from "@/lib/workbench-navigation";
 import {
 	DOC_NODE_DRAG_TYPE,
 	type DocNodeDragPayload,
@@ -973,7 +980,10 @@ function DocsSidebarSection({ projectId }: { projectId: string }) {
 	const { hasProjectPermission } = useProjectPermissions(projectId);
 	const canWrite = hasProjectPermission("docs:write");
 
-	const isDocsSection = location.startsWith(`/projects/${projectId}/docs`);
+	const isDocsSection = isPathWithin(
+		location,
+		`/projects/${projectId}/docs`,
+	);
 
 	const [collapsed, setCollapsed] = useState(() => {
 		try {
@@ -1395,9 +1405,7 @@ function NavItem({
 	exact?: boolean;
 }) {
 	const location = useRouterState({ select: (s) => s.location.pathname });
-	const isActive = exact
-		? location === to
-		: location === to || location.startsWith(`${to}/`);
+	const isActive = exact ? location === to : isPathWithin(location, to);
 
 	return (
 		<SidebarMenuItem>
@@ -1567,7 +1575,7 @@ function ProjectNavItems({ projectId }: { projectId: string }) {
 								? `/projects/${projectId}/${segment}`
 								: `/projects/${projectId}`;
 							const isActive = segment
-								? location.startsWith(href)
+								? isPathWithin(location, href)
 								: location === href || location === `${href}/`;
 							const label = t(labelKey);
 							return (
@@ -1684,7 +1692,7 @@ function PluginProjectPages({ projectId }: { projectId: string }) {
 				{navItems.map((item) => {
 					const Icon = resolvePluginIcon(item.icon);
 					const to = `/projects/${projectId}/plugins/${item.pluginId}/${item.slug}`;
-					const isActive = location === to || location.startsWith(`${to}/`);
+					const isActive = isPathWithin(location, to);
 					return (
 						<SidebarMenuItem key={`${item.pluginId}:${item.slug}`}>
 							<SidebarMenuButton
@@ -1922,10 +1930,10 @@ function ProjectInteractionsSection({ projectId }: { projectId: string }) {
 		completedQuery.data?.pages[0]?.total_count ?? completedSprints.length;
 
 	const backlogHref = `/projects/${projectId}/interactions/backlog`;
-	const isBacklogActive = location.startsWith(backlogHref);
+	const isBacklogActive = isPathWithin(location, backlogHref);
 
 	const timelineHref = `/projects/${projectId}/interactions/timeline`;
-	const isTimelineActive = location.startsWith(timelineHref);
+	const isTimelineActive = isPathWithin(location, timelineHref);
 
 	const toggle = () => {
 		setCollapsed((prev) => {
@@ -2007,7 +2015,7 @@ function ProjectInteractionsSection({ projectId }: { projectId: string }) {
 						{/* Open sprints */}
 						{openSprints.map((sprint) => {
 							const sprintHref = `/projects/${projectId}/interactions/sprints/${sprint.id}`;
-							const isActive = location.startsWith(sprintHref);
+							const isActive = isPathWithin(location, sprintHref);
 							return (
 								<SidebarMenuItem
 									key={sprint.id}
@@ -2069,7 +2077,7 @@ function ProjectInteractionsSection({ projectId }: { projectId: string }) {
 								{!plannedSprintsCollapsed &&
 									plannedSprints.map((sprint) => {
 										const sprintHref = `/projects/${projectId}/interactions/sprints/${sprint.id}`;
-										const isActive = location.startsWith(sprintHref);
+										const isActive = isPathWithin(location, sprintHref);
 										return (
 											<SidebarMenuItem
 												key={sprint.id}
@@ -2137,7 +2145,7 @@ function ProjectInteractionsSection({ projectId }: { projectId: string }) {
 								{!completedSprintsCollapsed &&
 									completedSprints.map((sprint) => {
 										const sprintHref = `/projects/${projectId}/interactions/sprints/${sprint.id}`;
-										const isActive = location.startsWith(sprintHref);
+										const isActive = isPathWithin(location, sprintHref);
 										return (
 											<SidebarMenuItem key={sprint.id}>
 												<SidebarMenuButton
@@ -2206,7 +2214,10 @@ function ThemeSwitcher() {
 			</SidebarMenu>
 
 			{/* Expanded: segmented 3-way control */}
-			<div className="flex items-center justify-between px-2 py-1.5 group-data-[collapsible=icon]:hidden">
+			<div
+				data-testid="sidebar-theme"
+				className="flex items-center justify-between px-2 py-1.5 group-data-[collapsible=icon]:hidden"
+			>
 				<span className="text-xs font-medium text-sidebar-foreground/60 tracking-wide">
 					{t("theme.label")}
 				</span>
@@ -2233,40 +2244,79 @@ function ThemeSwitcher() {
 	);
 }
 
+// ── Admin section ─────────────────────────────────────────────────────────────
+/** The Administration group of the Primary Sidebar. Reachability comes from
+ *  the same permission-driven destination list the Activity Bar uses, so the
+ *  two surfaces cannot disagree about who can reach what. What's New is only
+ *  listed once the principal can reach administration for another reason; a
+ *  plugin's admin page never reveals the heading by itself. */
+function AdminSidebarSection({
+	hasAction,
+}: {
+	hasAction: (action: string) => boolean;
+}) {
+	const { t } = useTranslation("appShell");
+	// The same permission-driven list the rail resolves, so the two surfaces
+	// cannot disagree about who can reach what. What's New is only listed
+	// once the principal can reach administration for another reason, and a
+	// plugin's admin page never reveals the heading by itself.
+	const reachable = reachableAdminDestinations(hasAction);
+	if (reachable.length === 0) return null;
+
+	const icons: Record<string, typeof Shield> = {
+		"/admin/global-roles": Shield,
+		"/admin/users": Users,
+		"/admin/agents": Bot,
+		"/admin/service-accounts": ServerCog,
+		"/admin/plugins": Puzzle,
+		"/admin/settings": Settings,
+		"/admin/changelog": Sparkles,
+	};
+
+	return (
+		<SidebarGroup>
+			<SidebarGroupLabel>{t("nav.administration")}</SidebarGroupLabel>
+			<SidebarGroupContent>
+				<SidebarMenu>
+					{reachable.map((destination) => (
+						<NavItem
+							key={destination.path}
+							to={destination.path}
+							icon={icons[destination.path] ?? Sparkles}
+							label={t(destination.labelKey)}
+							exact={destination.exact}
+						/>
+					))}
+				</SidebarMenu>
+			</SidebarGroupContent>
+		</SidebarGroup>
+	);
+}
+
 // ── App Sidebar ────────────────────────────────────────────────────────────────
-export function AppSidebar() {
+/** The Workbench's Primary Sidebar. `embedded` lays it out in normal flow
+ *  inside the workbench frame (the default desktop presentation); the narrow
+ *  band still renders it as the mobile sheet regardless. */
+export function AppSidebar({
+	embedded = false,
+	sidebarPane: providedSidebarPane,
+}: {
+	embedded?: boolean;
+	/** The live sidebar pane, when the caller already owns one (the
+	 *  Workbench frame does, so the resize handle and the frame share one
+	 *  width). Falls back to this component's own pane for standalone use. */
+	sidebarPane?: ReturnType<typeof usePaneWidth>;
+} = {}) {
 	const { t } = useTranslation("appShell");
 	const { t: tShared } = useTranslation("shared");
 	const { state: sidebarState, isMobile } = useSidebar();
-	const sidebarPane = usePaneWidth(SIDEBAR_PANE);
+	const ownSidebarPane = usePaneWidth(SIDEBAR_PANE);
+	const sidebarPane = providedSidebarPane ?? ownSidebarPane;
 	const { hasPermission } = usePermissions();
 	const { projectId } = useParams({ strict: false });
 	const { data: user } = useQuery(currentUserQueryOptions);
 	const { getNavItems } = usePluginRegistry();
-
-	const canAccessGlobalRoles =
-		hasPermission("roles:read") || hasPermission("roles:write");
-
-	const canAccessUsers =
-		hasPermission("users:read") || hasPermission("users:write");
-
-	const canAccessGlobalAgents =
-		hasPermission("agents:read") || hasPermission("agents:write");
-
-	const canAccessServiceAccounts =
-		hasPermission("service_accounts:read") ||
-		hasPermission("service_accounts:write");
-
-	// plugins.write replaced users.write as a rough "is this someone
-	// important" proxy once it got its own dedicated permission — see authz.
-	// PermissionPluginsRead's doc comment on the Go side. This nav-link
-	// check was never updated when that happened.
-	const canAccessPlugins = hasPermission("plugins:write");
-
-	const canAccessSettings =
-		hasPermission("settings:write") ||
-		hasPermission("settings.sso:write") ||
-		hasPermission("settings.security:write");
+	const band = useViewportBand();
 
 	const canCreateProject = hasPermission("projects:create");
 
@@ -2277,26 +2327,24 @@ export function AppSidebar() {
 		hasPermission(item.requiredPermission ?? "plugins:write"),
 	);
 
-	// Only shown to someone who can see Administration for another reason: a
-	// plugin with an admin page must not reveal the heading by itself.
-	const showAdminSection =
-		canAccessGlobalRoles ||
-		canAccessUsers ||
-		canAccessGlobalAgents ||
-		canAccessServiceAccounts ||
-		canAccessPlugins ||
-		canAccessSettings;
-	// Plugin-contributed admin pages get their own sidebar section, separate
-	// from core workspace administration.
-	const showPluginsSection = showAdminSection && adminPluginNavItems.length > 0;
 	const isProjectContext = !!projectId;
 	// The docs tree is only listed for members who can read docs.
 	const { hasProjectPermission } = useProjectPermissions(projectId ?? "");
 	const canReadDocs =
 		hasPermission("docs:read") || hasProjectPermission("docs:read");
+	// Outside a project the Activity Bar selects the Primary Sidebar's area,
+	// derived from the route so a deep link lands on the right view. The
+	// narrow band keeps the pre-workbench single scrolling column, so the
+	// selection only applies from the middle band up (spec #2 Out of Scope).
+	const location = useRouterState({ select: (s) => s.location.pathname });
+	const area = resolveWorkbenchArea(location, projectId);
+	const globalSections = resolveGlobalSidebarEntries(
+		area === "project" ? "workspace" : area,
+		band,
+	);
 
 	return (
-		<Sidebar collapsible="icon">
+		<Sidebar collapsible="icon" embedded={embedded}>
 			<SidebarHeader>
 				<SidebarMenu>
 					<SidebarMenuItem>
@@ -2330,99 +2378,64 @@ export function AppSidebar() {
 					</>
 				) : (
 					<>
-						{user && (
-							<SidebarGroup>
-								<SidebarGroupContent>
-									<SidebarMenu>
-										<NavItem to="/home" icon={Home} label={t("nav.home")} />
-										<NavItem
-											to="/my-work"
-											icon={ListChecks}
-											label={t("nav.myWork")}
+						{globalSections.map((section) => {
+							switch (section) {
+								case "workspace":
+									return user ? (
+										<SidebarGroup key={section}>
+											<SidebarGroupContent>
+												<SidebarMenu>
+													<NavItem
+														to="/home"
+														icon={Home}
+														label={t("nav.home")}
+													/>
+													<NavItem
+														to="/my-work"
+														icon={ListChecks}
+														label={t("nav.myWork")}
+													/>
+													<NavItem
+														to="/conversations"
+														icon={MessageSquare}
+														label={t("nav.conversations")}
+													/>
+												</SidebarMenu>
+											</SidebarGroupContent>
+										</SidebarGroup>
+									) : null;
+								case "files":
+									return <FilesSidebarSection key={section} />;
+								case "admin":
+									return (
+										<AdminSidebarSection
+											key={section}
+											hasAction={hasPermission}
 										/>
-										<NavItem
-											to="/conversations"
-											icon={MessageSquare}
-											label={t("nav.conversations")}
+									);
+								case "plugins":
+									return adminPluginNavItems.length > 0 ? (
+										<CollapsibleSidebarGroup
+											key={section}
+											storageKey="paca:sidebar-admin-plugins-collapsed"
+											label={t("nav.plugins")}
+										>
+											<SidebarMenu>
+												<PluginAdminPages navItems={adminPluginNavItems} />
+											</SidebarMenu>
+										</CollapsibleSidebarGroup>
+									) : null;
+								case "extension":
+									return (
+										<ExtensionPoint
+											key={section}
+											point="sidebar.general.section"
 										/>
-									</SidebarMenu>
-								</SidebarGroupContent>
-							</SidebarGroup>
-						)}
-
-						<FilesSidebarSection />
-
-						<ExtensionPoint point="sidebar.general.section" />
-						{/* Admin section */}
-						{showAdminSection ? (
-							<SidebarGroup>
-								<SidebarGroupLabel>{t("nav.administration")}</SidebarGroupLabel>
-								<SidebarGroupContent>
-									<SidebarMenu>
-										{canAccessGlobalRoles ? (
-											<NavItem
-												to="/admin/global-roles"
-												icon={Shield}
-												label={t("nav.globalRoles")}
-											/>
-										) : null}
-										{canAccessUsers ? (
-											<NavItem
-												to="/admin/users"
-												icon={Users}
-												label={t("nav.users")}
-											/>
-										) : null}
-										{canAccessGlobalAgents ? (
-											<NavItem
-												to="/admin/agents"
-												icon={Bot}
-												label={t("nav.agents")}
-											/>
-										) : null}
-										{canAccessServiceAccounts ? (
-											<NavItem
-												to="/admin/service-accounts"
-												icon={ServerCog}
-												label={t("nav.serviceAccounts")}
-											/>
-										) : null}
-										{canAccessPlugins ? (
-											<NavItem
-												to="/admin/plugins"
-												icon={Puzzle}
-												label={t("nav.plugins")}
-												exact
-											/>
-										) : null}
-										{canAccessSettings ? (
-											<NavItem
-												to="/admin/settings"
-												icon={Settings}
-												label={t("nav.settings")}
-											/>
-										) : null}
-										<NavItem
-											to="/admin/changelog"
-											icon={Sparkles}
-											label={t("nav.changelog")}
-										/>
-									</SidebarMenu>
-								</SidebarGroupContent>
-							</SidebarGroup>
-						) : null}
-						{/* Plugin-contributed admin pages get their own sidebar section,
-						   separate from core workspace administration. */}
-						{showPluginsSection ? (
-							<CollapsibleSidebarGroup
-								storageKey="paca:sidebar-admin-plugins-collapsed"
-								label={t("nav.plugins")}
-							>
-								<SidebarMenu>
-									<PluginAdminPages navItems={adminPluginNavItems} />
-								</SidebarMenu>
-							</CollapsibleSidebarGroup>
-						) : null}
+									);
+								default:
+									return null;
+							}
+						})}
 					</>
 				)}
 			</SidebarContent>

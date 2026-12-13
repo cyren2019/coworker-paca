@@ -20,6 +20,15 @@ export const SIDEBAR_PANE: PaneWidthConfig = {
 	keyStep: 16,
 };
 
+export const BOTTOM_PANEL_PANE: PaneWidthConfig = {
+	storageKey: "paca:bottom-panel-height",
+	defaultWidth: 320,
+	minWidth: 180,
+	maxWidth: 720,
+	maxViewportRatio: 0.6,
+	keyStep: 24,
+};
+
 export const GANTT_TASK_PANE: PaneWidthConfig = {
 	// Named from when the Gantt view was called Roadmap; kept so the width
 	// people already set survives the rename.

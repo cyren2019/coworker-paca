@@ -130,5 +130,34 @@
 			"tasks": "Công việc",
 			"people": "Mọi người"
 		}
+	},
+	"activityBar": {
+		"label": "Thanh hoạt động",
+		"home": "Trang chủ",
+		"myWork": "Công việc của tôi",
+		"conversations": "Hội thoại",
+		"files": "Tệp",
+		"project": "Dự án hiện tại",
+		"admin": "Quản trị"
+	},
+	"bottomPanel": {
+		"label": "Hội thoại của agent",
+		"collapse": "Thu gọn",
+		"expand": "Mở rộng",
+		"openConversations": "Mở hội thoại",
+		"conversations": "Hội thoại",
+		"newConversation": "Hội thoại mới",
+		"untitledConversation": "Hội thoại chưa đặt tên",
+		"noConversations": "Chưa có hội thoại nào"
+	},
+	"statusBar": {
+		"connected": "Đã kết nối",
+		"connecting": "Đang kết nối",
+		"disconnected": "Mất kết nối",
+		"reconnect": "Kết nối lại",
+		"project": "Dự án: {{name}}",
+		"running_one": "{{count}} hội thoại đang chạy",
+		"running_other": "{{count}} hội thoại đang chạy",
+		"version": "Phiên bản"
 	}
 }

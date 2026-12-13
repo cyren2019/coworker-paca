@@ -434,8 +434,8 @@
 			"colorsLabel": "主色调",
 			"colorsDescription": "选择整个应用中按钮和高亮元素使用的强调色，系统会自动适配浅色和深色模式。",
 			"colorPresets": {
-				"green": "绿色",
 				"blue": "蓝色",
+				"green": "绿色",
 				"teal": "青色",
 				"indigo": "靛蓝",
 				"purple": "紫色",

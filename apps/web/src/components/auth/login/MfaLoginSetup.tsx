@@ -148,7 +148,7 @@ export function MfaLoginSetup({
 						<ShieldCheck className="size-5 text-primary" />
 					</div>
 					<div className="min-w-0 flex-1 space-y-1.5">
-						<p className="text-xs text-(--sea-ink-soft)" aria-live="polite">
+						<p className="text-xs text-muted-foreground" aria-live="polite">
 							{t("login.mfaSetup.progress", { current, total })}
 						</p>
 						<div className="flex gap-1" aria-hidden="true">
@@ -166,10 +166,10 @@ export function MfaLoginSetup({
 					</div>
 				</div>
 				<div>
-					<h2 className="display-title text-xl font-bold text-(--sea-ink)">
+					<h2 className="display-title text-xl font-bold text-foreground">
 						{stepTitle(step, t)}
 					</h2>
-					<p className="mt-1 text-sm text-(--sea-ink-soft)">
+					<p className="mt-1 text-sm text-muted-foreground">
 						{stepIntro(step, t, username)}
 					</p>
 				</div>
@@ -222,7 +222,7 @@ export function MfaLoginSetup({
 							aria-live="polite"
 						>
 							<Spinner aria-hidden="true" className="size-6 text-primary" />
-							<p className="text-sm text-(--sea-ink-soft)">
+							<p className="text-sm text-muted-foreground">
 								{t("login.mfaSetup.passkeyWaiting")}
 							</p>
 						</div>
@@ -277,7 +277,7 @@ export function MfaLoginSetup({
 			{step === "codes" && codes ? (
 				<div className="space-y-4">
 					<RecoveryCodes codes={codes} />
-					<label className="flex cursor-pointer items-start gap-2.5 text-sm text-(--sea-ink)">
+					<label className="flex cursor-pointer items-start gap-2.5 text-sm text-foreground">
 						<Checkbox
 							checked={saved}
 							onCheckedChange={(value) => setSaved(value)}
@@ -365,23 +365,21 @@ function MethodCard({
 			<span
 				className={cn(
 					"mt-0.5",
-					selected ? "text-primary" : "text-(--sea-ink-soft)",
+					selected ? "text-primary" : "text-muted-foreground",
 				)}
 			>
 				{icon}
 			</span>
 			<span className="min-w-0 flex-1">
 				<span className="flex flex-wrap items-center gap-2">
-					<span className="text-sm font-semibold text-(--sea-ink)">
-						{title}
-					</span>
+					<span className="text-sm font-semibold text-foreground">{title}</span>
 					{badge ? (
 						<span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
 							{badge}
 						</span>
 					) : null}
 				</span>
-				<span className="mt-0.5 block text-sm text-(--sea-ink-soft)">
+				<span className="mt-0.5 block text-sm text-muted-foreground">
 					{hint}
 				</span>
 			</span>
@@ -434,7 +432,7 @@ function AppStep({
 			</div>
 		) : (
 			<div className="flex min-h-40 items-center justify-center">
-				<Spinner aria-hidden="true" className="size-5 text-(--sea-ink-soft)" />
+				<Spinner aria-hidden="true" className="size-5 text-muted-foreground" />
 			</div>
 		);
 	}
@@ -454,7 +452,7 @@ function AppStep({
 				/>
 				{showKey ? (
 					<div className="flex w-full items-center gap-2 rounded-md bg-muted/50 px-3 py-2">
-						<p className="min-w-0 flex-1 font-mono text-xs break-all select-all text-(--sea-ink)">
+						<p className="min-w-0 flex-1 font-mono text-xs break-all select-all text-foreground">
 							{enrollment.secret}
 						</p>
 						<button
@@ -482,7 +480,7 @@ function AppStep({
 					<button
 						type="button"
 						onClick={() => setShowKey(true)}
-						className="text-xs text-(--sea-ink-soft) underline-offset-2 hover:text-(--sea-ink) hover:underline"
+						className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
 					>
 						{tProfile("security.mfa.setup.orEnterKey")}
 					</button>
@@ -542,7 +540,7 @@ function BackLink({
 		<button
 			type="button"
 			onClick={onClick}
-			className="w-full text-center text-sm text-(--sea-ink-soft) hover:text-(--sea-ink)"
+			className="w-full text-center text-sm text-muted-foreground hover:text-foreground"
 		>
 			{children}
 		</button>

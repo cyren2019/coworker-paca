@@ -130,5 +130,34 @@
 			"tasks": "タスク",
 			"people": "メンバー"
 		}
+	},
+	"activityBar": {
+		"label": "アクティビティバー",
+		"home": "ホーム",
+		"myWork": "自分の作業",
+		"conversations": "会話",
+		"files": "ファイル",
+		"project": "現在のプロジェクト",
+		"admin": "管理"
+	},
+	"bottomPanel": {
+		"label": "エージェントの会話",
+		"collapse": "折りたたむ",
+		"expand": "展開",
+		"openConversations": "会話を開く",
+		"conversations": "会話",
+		"newConversation": "新しい会話",
+		"untitledConversation": "無題の会話",
+		"noConversations": "まだ会話がありません"
+	},
+	"statusBar": {
+		"connected": "接続中",
+		"connecting": "接続しています",
+		"disconnected": "切断",
+		"reconnect": "再接続",
+		"project": "プロジェクト: {{name}}",
+		"running_one": "{{count}} 件の会話を実行中",
+		"running_other": "{{count}} 件の会話を実行中",
+		"version": "バージョン"
 	}
 }

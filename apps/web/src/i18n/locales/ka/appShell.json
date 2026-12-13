@@ -130,5 +130,34 @@
 			"tasks": "ამოცანები",
 			"people": "ადამიანები"
 		}
+	},
+	"activityBar": {
+		"label": "აქტივობის ზოლი",
+		"home": "მთავარი",
+		"myWork": "ჩემი სამუშაო",
+		"conversations": "საუბრები",
+		"files": "ფაილები",
+		"project": "მიმდინარე პროექტი",
+		"admin": "ადმინისტრირება"
+	},
+	"bottomPanel": {
+		"label": "აგენტის საუბრები",
+		"collapse": "ჩაკეცვა",
+		"expand": "გაშლა",
+		"openConversations": "საუბრების გახსნა",
+		"conversations": "საუბრები",
+		"newConversation": "ახალი საუბარი",
+		"untitledConversation": "უსათაურო საუბარი",
+		"noConversations": "საუბრები ჯერ არ არის"
+	},
+	"statusBar": {
+		"connected": "დაკავშირებულია",
+		"connecting": "უკავშირდება",
+		"disconnected": "გათიშულია",
+		"reconnect": "ხელახლა დაკავშირება",
+		"project": "პროექტი: {{name}}",
+		"running_one": "{{count}} საუბარი მიდის",
+		"running_other": "{{count}} საუბარი მიდის",
+		"version": "ვერსია"
 	}
 }

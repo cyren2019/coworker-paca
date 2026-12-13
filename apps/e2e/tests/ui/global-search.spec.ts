@@ -249,7 +249,7 @@ test.describe("The search dialog", () => {
 		if (isMobile) {
 			await page.getByRole("button", { name: "Toggle Sidebar" }).click();
 		}
-		const sidebar = page.locator('[data-slot="sidebar"]');
+		const sidebar = page.getByTestId("primary-sidebar");
 
 		await sidebar.getByRole("button", { name: "Search", exact: true }).click();
 		await expect(page.getByRole("combobox")).toBeVisible();

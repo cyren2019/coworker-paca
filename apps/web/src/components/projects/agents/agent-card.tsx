@@ -23,12 +23,14 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Spinner } from "@/components/ui/spinner";
 import {
+	type ACPProvider,
 	type Agent,
 	acpBridgeStatusQueryOptions,
 	deleteAgent,
 	deleteGlobalAgent,
 	globalAcpBridgeStatusQueryOptions,
 	globalAgentsKey,
+	isACPProviderExperimental,
 } from "@/lib/agent-api";
 import { invalidateAgentDirectory } from "@/lib/agent-directory";
 import { agentAvatar } from "@/lib/provider-logos";
@@ -128,6 +130,12 @@ export function AgentCard({
 									? (agent.cli_provider ?? "provider_cli")
 									: agent.llm_provider}
 						</Badge>
+						{/* dsh is marked experimental wherever its provider is
+						    shown (spec #1 story 9); this is the same treatment
+						    the create dialog and the detail page use. */}
+						{isAcp && agent.acp_provider && (
+							<ExperimentalProviderBadge provider={agent.acp_provider} />
+						)}
 						{canWrite && (
 							<DropdownMenu>
 								<DropdownMenuTrigger
@@ -233,5 +241,24 @@ export function AgentCard({
 				</DialogContent>
 			</Dialog>
 		</>
+	);
+}
+
+/**
+ * The "Experimental" marker next to an ACP provider's name. Rendered for the
+ * providers the shared `ACP_PROVIDERS` metadata marks experimental (dsh), so
+ * the agent list distinguishes them from the settled providers. A no-op for
+ * every other provider, so callers can render it unconditionally.
+ */
+function ExperimentalProviderBadge({ provider }: { provider: ACPProvider }) {
+	const { t } = useTranslation("projects");
+	if (!isACPProviderExperimental(provider)) return null;
+	return (
+		<span
+			data-testid="agent-card-experimental"
+			className="rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground"
+		>
+			{t("agents.card.experimental")}
+		</span>
 	);
 }

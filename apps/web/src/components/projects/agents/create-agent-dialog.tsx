@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import type { TFunction } from "i18next";
 import {
 	Bot,
 	BriefcaseBusiness,
@@ -30,6 +31,7 @@ import {
 } from "@/components/projects/environments/environment-folder-select";
 import { InlineNotice } from "@/components/shared/inline-notice";
 import { StepIndicator } from "@/components/shared/step-indicator";
+import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
 	Dialog,
@@ -59,11 +61,13 @@ import {
 } from "@/components/ui/tooltip";
 import { useCanAssignGlobalRole } from "@/hooks/use-can-assign-global-role";
 import {
+	ACP_PROVIDERS,
 	type ACPProvider,
 	type AcpBridgeToken,
 	AGENT_PRESETS,
 	type Agent,
 	type AgentType,
+	acpProviderRequiresCommand,
 	type CLIProvider,
 	createAgent,
 	createGlobalAgent,
@@ -73,6 +77,7 @@ import {
 	generateGlobalAcpBridgeToken,
 	generateGlobalAgentMCPKey,
 	globalAgentsKey,
+	isACPProviderExperimental,
 	llmModelsQueryOptions,
 	verifyEnvironmentCLILogin,
 } from "@/lib/agent-api";
@@ -110,6 +115,33 @@ import { useSetAgentGlobalRole } from "./use-set-agent-global-role";
 // finishes the wizard.
 
 const CUSTOM = "__custom__";
+
+// The localized name of an ACP provider, used for both the select's items and
+// its trigger, so a provider added to ACP_PROVIDERS needs one key here, not a
+// new SelectItem.
+function acpProviderLabel(
+	provider: ACPProvider,
+	t: TFunction<"projects">,
+): string {
+	switch (provider) {
+		case "codex":
+			return t("agents.createDialog.acpProviderCodex");
+		case "gemini-cli":
+			return t("agents.createDialog.acpProviderGeminiCli");
+		case "goose":
+			return t("agents.createDialog.acpProviderGoose");
+		case "opencode":
+			return t("agents.createDialog.acpProviderOpenCode");
+		case "pi":
+			return t("agents.createDialog.acpProviderPi");
+		case "dsh":
+			return t("agents.createDialog.acpProviderDsh");
+		case "custom":
+			return t("agents.createDialog.acpProviderCustom");
+		default:
+			return t("agents.createDialog.acpProviderClaudeCode");
+	}
+}
 
 const PRESET_ICON_MAP: Record<string, ComponentType<{ className?: string }>> = {
 	"software-engineer": Code2,
@@ -411,7 +443,7 @@ export function CreateAgentDialog({
 								acp_provider: acpProvider,
 								...(acpModel.trim() ? { acp_model: acpModel.trim() } : {}),
 								...(acpEffort ? { acp_effort: acpEffort } : {}),
-								...(acpProvider === "custom"
+								...(acpProviderRequiresCommand(acpProvider)
 									? { acp_command: acpCommandParts }
 									: {}),
 							};
@@ -536,7 +568,8 @@ export function CreateAgentDialog({
 				? !!(cliProvider && defaultEnvironmentId && defaultFolderId)
 				: !!(
 						acpProvider &&
-						(acpProvider !== "custom" || acpCommandParts.length > 0)
+						(!acpProviderRequiresCommand(acpProvider) ||
+							acpCommandParts.length > 0)
 					);
 	// A project agent must have a project role, which is part of its create request.
 	const roleStepValid = !projectId || roleIds.length > 0;
@@ -826,52 +859,75 @@ export function CreateAgentDialog({
 									</span>
 								</div>
 								<div className="space-y-1.5">
-									<Label>{t("agents.createDialog.acpProviderLabel")}</Label>
+									<Label htmlFor="agent-acp-provider">
+										{t("agents.createDialog.acpProviderLabel")}
+									</Label>
 									<Select
 										value={acpProvider}
 										onValueChange={(v) => v && setAcpProvider(v as ACPProvider)}
+										items={ACP_PROVIDERS.map((p) => ({
+											value: p.value,
+											label: acpProviderLabel(p.value, t),
+										}))}
 									>
-										<SelectTrigger>
+										<SelectTrigger
+											id="agent-acp-provider"
+											aria-label={t("agents.createDialog.acpProviderLabel")}
+										>
 											<SelectValue />
 										</SelectTrigger>
 										<SelectContent>
-											<SelectItem value="claude-code">
-												{t("agents.createDialog.acpProviderClaudeCode")}
-											</SelectItem>
-											<SelectItem value="codex">
-												{t("agents.createDialog.acpProviderCodex")}
-											</SelectItem>
-											<SelectItem value="gemini-cli">
-												{t("agents.createDialog.acpProviderGeminiCli")}
-											</SelectItem>
-											<SelectItem value="goose">
-												{t("agents.createDialog.acpProviderGoose")}
-											</SelectItem>
-											<SelectItem value="opencode">
-												{t("agents.createDialog.acpProviderOpenCode")}
-											</SelectItem>
+											{ACP_PROVIDERS.filter((p) => p.value !== "custom").map((p) => (
+												<SelectItem key={p.value} value={p.value}>
+													{acpProviderLabel(p.value, t)}
+													{p.experimental ? (
+														<span className="ml-1.5 rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
+															{t("agents.createDialog.acpProviderExperimentalTag")}
+														</span>
+													) : null}
+												</SelectItem>
+											))}
 											<SelectSeparator />
 											<SelectItem value="custom">
 												{t("agents.createDialog.acpProviderCustom")}
 											</SelectItem>
 										</SelectContent>
 									</Select>
+									{isACPProviderExperimental(acpProvider) && (
+										<Badge
+											variant="outline"
+											className="text-muted-foreground"
+											data-testid="acp-provider-experimental"
+										>
+											{t("agents.createDialog.acpProviderExperimentalTag")}
+										</Badge>
+									)}
 								</div>
-								{acpProvider === "custom" && (
+								{acpProvider === "pi" && (
+									<p className="text-xs text-muted-foreground">
+										{t("agents.createDialog.acpProviderHintPi")}
+									</p>
+								)}
+								{acpProvider === "dsh" && (
+									<p className="text-xs text-muted-foreground">
+										{t("agents.createDialog.acpProviderHintDsh")}
+									</p>
+								)}
+								{acpProviderRequiresCommand(acpProvider) && (
 									<div className="space-y-1.5">
 										<Label htmlFor="agent-acp-command">
 											{t("agents.createDialog.acpCommandLabel")}
 										</Label>
 										<Input
 											id="agent-acp-command"
-											placeholder={t(
-												"agents.createDialog.acpCommandPlaceholder",
-											)}
+											placeholder={t("agents.createDialog.acpCommandPlaceholder")}
 											value={acpCommand}
 											onChange={(e) => setAcpCommand(e.target.value)}
 										/>
 										<p className="text-xs text-muted-foreground">
-											{t("agents.createDialog.acpCommandHint")}
+											{acpProvider === "custom"
+												? t("agents.createDialog.acpCommandHint")
+												: t("agents.createDialog.acpCommandHintDsh")}
 										</p>
 									</div>
 								)}

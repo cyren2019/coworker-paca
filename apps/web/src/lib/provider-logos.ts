@@ -37,12 +37,15 @@ const LLM_PROVIDER_LOGOS: Record<string, string> = {
 // likewise unmapped for now, not because it lacks an identity but because no
 // Goose asset has been sourced from @lobehub/icons-static-svg yet (see the
 // module doc comment) — add an entry once one has, rather than guessing at
-// a path that doesn't exist on disk.
+// a path that doesn't exist on disk. "dsh" is unmapped for the same reason:
+// its upstream has no brand mark sourced yet. pi has one, from the same icon
+// set as the other entries.
 const ACP_PROVIDER_LOGOS: Record<string, string> = {
 	"claude-code": "/provider-logos/claude-code.svg",
 	codex: "/provider-logos/codex.svg",
 	"gemini-cli": "/provider-logos/gemini-cli.svg",
 	opencode: "/provider-logos/opencode.svg",
+	pi: "/provider-logos/pi.svg",
 };
 
 function lookupProviderLogo(

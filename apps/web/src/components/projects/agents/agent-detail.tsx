@@ -57,6 +57,7 @@ import {
 	type AgentMCPServer,
 	type AgentSkill,
 	type AgentType,
+	acpProviderRequiresCommand,
 	addEnvVar,
 	addGlobalEnvVar,
 	addGlobalMCPServer,
@@ -334,7 +335,7 @@ function OverviewTab({
 							acp_provider: acpProviderSelect,
 							acp_model: acpModel.trim(),
 							acp_effort: acpEffort,
-							...(acpProviderSelect === "custom"
+							...(acpProviderRequiresCommand(acpProviderSelect)
 								? { acp_command: acpCommandParts }
 								: {}),
 						}
@@ -392,7 +393,8 @@ function OverviewTab({
 		isDirty &&
 		(isAcp
 			? !!acpProviderSelect &&
-				(acpProviderSelect !== "custom" || acpCommandParts.length > 0)
+				(!acpProviderRequiresCommand(acpProviderSelect) ||
+					acpCommandParts.length > 0)
 			: isProviderCli
 				? !!cliProviderSelect && !!defaultEnvironmentId
 				: !!llmProvider && !!llmModel && !!llmBaseUrl.trim()) &&
@@ -648,6 +650,15 @@ function OverviewTab({
 								<SelectItem value="opencode">
 									{t("agents.detail.overview.acpProviderOpenCode")}
 								</SelectItem>
+								<SelectItem value="pi">
+									{t("agents.detail.overview.acpProviderPi")}
+								</SelectItem>
+								<SelectItem value="dsh">
+									{t("agents.detail.overview.acpProviderDsh")}
+									<span className="ml-1.5 rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
+										{t("agents.detail.overview.acpProviderExperimentalTag")}
+									</span>
+								</SelectItem>
 								<SelectSeparator />
 								<SelectItem value="custom">
 									{t("agents.detail.overview.acpProviderCustom")}
@@ -655,7 +666,12 @@ function OverviewTab({
 							</SelectContent>
 						</Select>
 					</div>
-					{acpProviderSelect === "custom" && (
+					{acpProviderSelect === "dsh" && (
+						<Badge variant="outline" className="mt-1.5 text-muted-foreground">
+							{t("agents.detail.overview.acpProviderExperimentalTag")}
+						</Badge>
+					)}
+					{acpProviderRequiresCommand(acpProviderSelect) && (
 						<div className="space-y-1.5 mt-3">
 							<Label>{t("agents.detail.overview.acpCommandLabel")}</Label>
 							<Input
@@ -665,7 +681,9 @@ function OverviewTab({
 								disabled={!canWrite}
 							/>
 							<p className="text-xs text-muted-foreground">
-								{t("agents.detail.overview.acpCommandHint")}
+								{acpProviderSelect === "dsh"
+									? t("agents.createDialog.acpCommandHintDsh")
+									: t("agents.detail.overview.acpCommandHint")}
 							</p>
 						</div>
 					)}
@@ -1114,7 +1132,7 @@ function SystemResourceRow({
 				<div className="min-w-0">
 					<div className="flex items-center gap-2">
 						<p className="text-sm font-medium truncate">{name}</p>
-						<Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+						<Badge variant="secondary" className="text-xs px-1.5 py-0">
 							{t("agents.detail.system.badge")}
 						</Badge>
 					</div>
