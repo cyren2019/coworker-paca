@@ -89,7 +89,7 @@ export function BottomPanelConversations({
 								<span className="truncate">
 									{conversation.title || t("bottomPanel.untitledConversation")}
 								</span>
-								<span className="shrink-0 text-[10px] uppercase tracking-wide">
+								<span className="shrink-0 text-xs uppercase tracking-wide">
 									{CONVERSATION_STATUS_LABELS[conversation.status]}
 								</span>
 							</button>

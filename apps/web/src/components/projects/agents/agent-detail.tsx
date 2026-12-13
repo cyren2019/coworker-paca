@@ -655,7 +655,7 @@ function OverviewTab({
 								</SelectItem>
 								<SelectItem value="dsh">
 									{t("agents.detail.overview.acpProviderDsh")}
-									<span className="ml-1.5 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+									<span className="ml-1.5 rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
 										{t("agents.detail.overview.acpProviderExperimentalTag")}
 									</span>
 								</SelectItem>
@@ -1132,7 +1132,7 @@ function SystemResourceRow({
 				<div className="min-w-0">
 					<div className="flex items-center gap-2">
 						<p className="text-sm font-medium truncate">{name}</p>
-						<Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+						<Badge variant="secondary" className="text-xs px-1.5 py-0">
 							{t("agents.detail.system.badge")}
 						</Badge>
 					</div>

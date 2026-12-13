@@ -30,7 +30,13 @@
 	 * Near-white surfaces, near-black text, blue accent. The palette is a
 	 * cool grey family (a faint blue tint in the neutrals), so surfaces read
 	 * as one system with the accent rather than a grey app with blue
-	 * buttons. Every text pair meets AA body-text contrast at this root. */
+	 * buttons. Every text pair meets AA body-text contrast at this root.
+	 *
+	 * The two ground colours here (#ffffff / #0a0f1a) are mirrored, by
+	 * necessity, in `index.html`'s pre-CSS no-flash script (it paints the
+	 * ground before this sheet loads) and in branding-effects.tsx
+	 * (DARK_FOREGROUND). `index.html` is the canonical source for those
+	 * literals; change all three together. */
 	--line: rgba(15, 23, 42, 0.09);
 	--bg-base: #ffffff;
 	--header-bg: rgba(255, 255, 255, 0.94);
