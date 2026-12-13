@@ -172,6 +172,56 @@ describe("CreateAgentDialog — agent type selector", () => {
 });
 
 // ---------------------------------------------------------------------------
+// ACP discoverability
+// ---------------------------------------------------------------------------
+//
+// The Provider CLI type covers only Goose's own CLI-provider set. pi, OpenCode
+// and dsh are ACP providers, so unless the type hints and the ACP section say
+// so, their absence from Provider CLI reads as "not supported".
+
+describe("CreateAgentDialog — which agent type carries pi, OpenCode and dsh", () => {
+	it("names OpenCode, pi, and dsh in the ACP type hint", () => {
+		renderDialog({ projectId: "proj-1" });
+
+		const acpCard = screen.getByText("ACP (local CLI)").closest("button");
+		expect(acpCard).not.toBeNull();
+		expect(acpCard).toHaveTextContent(/OpenCode/);
+		expect(acpCard).toHaveTextContent(/\bpi\b/);
+		expect(acpCard).toHaveTextContent(/\bdsh\b/);
+	});
+
+	it("says Provider CLI covers only Claude Code, Codex, Cursor and Gemini CLI, and points at ACP for the rest", () => {
+		renderDialog({ projectId: "proj-1" });
+
+		const providerCliCard = screen.getByText("Provider CLI").closest("button");
+		expect(providerCliCard).not.toBeNull();
+		// The CLIs it actually runs.
+		for (const cli of ["Claude Code", "Codex", "Cursor", "Gemini CLI"]) {
+			expect(providerCliCard).toHaveTextContent(cli);
+		}
+		// Where the others live instead.
+		expect(providerCliCard).toHaveTextContent(/ACP/);
+		expect(providerCliCard).toHaveTextContent(/OpenCode/);
+		expect(providerCliCard).toHaveTextContent(/\bpi\b/);
+		expect(providerCliCard).toHaveTextContent(/\bdsh\b/);
+	});
+
+	it("names the same harnesses in the ACP section guidance", async () => {
+		const user = userEvent.setup();
+		renderDialog({ projectId: "proj-1" });
+		await chooseAcpAndName(user);
+		await user.click(button(/continue/i));
+
+		const guidance = screen.getByText(
+			/Tools, MCP servers, and skills aren't configured here/,
+		);
+		expect(guidance).toHaveTextContent(/OpenCode/);
+		expect(guidance).toHaveTextContent(/\bpi\b/);
+		expect(guidance).toHaveTextContent(/\bdsh\b/);
+	});
+});
+
+// ---------------------------------------------------------------------------
 // Steps and roles
 // ---------------------------------------------------------------------------
 //
