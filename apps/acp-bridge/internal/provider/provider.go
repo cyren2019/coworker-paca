@@ -25,10 +25,10 @@ type info struct {
 	// nothing hangs either way).
 	permissionMode string
 	// experimental marks a provider whose upstream support is not yet
-	// settled (currently only dsh, whose ACP package is an alpha library).
-	// It is presentation metadata only: it never changes resolution or
-	// validation, and Paca's UI shows its own copy of the same marker —
-	// see Experimental.
+	// settled (currently only dsh, whose upstream ACP support is still a
+	// release candidate). It is presentation metadata only: it never changes
+	// resolution or validation, and Paca's UI shows its own copy of the same
+	// marker — see Experimental.
 	experimental bool
 }
 
@@ -70,13 +70,13 @@ var registry = map[string]info{
 	"pi": {
 		defaultCommand: []string{"npx", "-y", "pi-acp@0.0.36"},
 	},
-	// dsh (DeepSeek Harness) has an alpha ACP library upstream
-	// (@deepseek-ai/dsh-acp-app) but no executable entry point we can verify,
-	// so — exactly like "custom" — it has no default command and requires an
-	// explicit one from the caller. It stays a distinct named value so the UI
-	// can present it as experimental.
+	// dsh (DeepSeek Harness) publishes a `dsh` executable and documents
+	// `dsh --profile acp` as its ACP stdio server, so it resolves a pinned
+	// default command like every other named provider (ADR-0005). It stays a
+	// distinct named value so the UI can keep presenting it as experimental.
 	"dsh": {
-		experimental: true,
+		defaultCommand: []string{"npx", "-y", "@deepseek-ai/dsh@0.2.2-rc.5", "--profile", "acp"},
+		experimental:   true,
 	},
 }
 
@@ -84,10 +84,10 @@ var registry = map[string]info{
 // mirroring the old bridge's resolve_acp_command precedence exactly:
 //   - a named built-in's default command always wins, even over an
 //     explicitly supplied one (a named provider is a promise about which
-//     CLI is running; only "custom" — or a named provider with no default,
-//     like "dsh" — lets the caller supply it)
-//   - "custom", "dsh", or any provider not in the registry requires an
-//     explicit command and returns it verbatim
+//     CLI is running; only "custom" lets the caller supply it — see
+//     ADR-0005 for why dsh no longer belongs to that exception)
+//   - "custom" or any provider not in the registry requires an explicit
+//     command and returns it verbatim
 //   - an empty/unset acpProvider with no explicit command is an error
 func ResolveCommand(acpProvider string, explicit []string) ([]string, error) {
 	if p, ok := registry[acpProvider]; ok && len(p.defaultCommand) > 0 {

@@ -165,12 +165,13 @@ pi owns its own tools, MCP servers, and skills, and the bridge injects none.
 ## dsh (experimental)
 
 Select **dsh** (DeepSeek Harness) as the agent's ACP provider. dsh is
-**experimental**: its upstream ACP package (`@deepseek-ai/dsh-acp-app`) is
-alpha and ships no executable entry point we can verify, so the bridge has no
-default command for it. You must supply one — point it at whichever entry
-point your installed dsh version actually exposes, and Paca stores it as the
-agent's ACP command. Do not guess an `npx` invocation: a wrong one fails in a
-way that is hard to diagnose, while a missing command is refused up front.
+**experimental**: upstream's ACP support is still a release candidate, so the
+marker stays even though the bridge now resolves a default command —
+`npx -y @deepseek-ai/dsh@0.2.2-rc.5 --profile acp` (see
+[ADR-0005](../../docs/adr/0005-dsh-has-an-acp-entry-point.md)). You don't need
+to supply a command; the pinned version is the single place to update if
+upstream changes its ACP subcommand. A stored `acp_command` on an existing dsh
+agent is ignored: the registry default wins, as for every named provider.
 
 dsh owns its own tool/MCP/skill configuration, and the bridge injects none.
 
