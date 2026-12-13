@@ -95,7 +95,8 @@ func TestValidateContextItems_TitleLimitCountsCharacters(t *testing.T) {
 // The allowed acp_provider set and the "requires an explicit command" set are
 // the single source the create/update service paths consult, and the error
 // message is what tells a caller which values are valid. They must name the
-// harnesses this release adds, and only dsh (not pi) requires a command.
+// harnesses this release adds, and only custom requires a command (dsh
+// resolves a pinned default — ADR-0005).
 func TestValidACPProvidersIncludesPiAndDsh(t *testing.T) {
 	for _, provider := range []string{ACPProviderPi, ACPProviderDsh} {
 		if !ValidACPProviders[provider] {
@@ -116,13 +117,10 @@ func TestValidACPProvidersIncludesPiAndDsh(t *testing.T) {
 }
 
 func TestACPProvidersRequiringCommand(t *testing.T) {
-	if !ACPProvidersRequiringCommand[ACPProviderDsh] {
-		t.Error("dsh must require an explicit acp_command")
-	}
 	if !ACPProvidersRequiringCommand[ACPProviderCustom] {
 		t.Error("custom must require an explicit acp_command")
 	}
-	for _, provider := range []string{ACPProviderClaudeCode, ACPProviderCodex, ACPProviderGeminiCLI, ACPProviderGoose, ACPProviderOpenCode, ACPProviderPi} {
+	for _, provider := range []string{ACPProviderClaudeCode, ACPProviderCodex, ACPProviderGeminiCLI, ACPProviderGoose, ACPProviderOpenCode, ACPProviderPi, ACPProviderDsh} {
 		if ACPProvidersRequiringCommand[provider] {
 			t.Errorf("%q resolves its own default command; it must not require one", provider)
 		}

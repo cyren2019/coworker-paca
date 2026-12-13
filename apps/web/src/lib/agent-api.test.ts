@@ -23,7 +23,9 @@ vi.mock("./api-client", () => ({
 }));
 
 import {
+	ACP_PROVIDERS,
 	type AgentConversation,
+	acpProviderRequiresCommand,
 	addGlobalEnvVar,
 	addGlobalMCPServer,
 	addGlobalSkill,
@@ -849,5 +851,24 @@ describe("agent-api", () => {
 				{ params: { limit: 200, before: "cur-c" } },
 			);
 		});
+	});
+});
+
+describe("ACP_PROVIDERS", () => {
+	it("needs a command only for custom", () => {
+		const requiring = ACP_PROVIDERS.filter((p) => p.requiresCommand).map(
+			(p) => p.value,
+		);
+		expect(requiring).toEqual(["custom"]);
+	});
+
+	it("marks dsh experimental without requiring a command", () => {
+		const dsh = ACP_PROVIDERS.find((p) => p.value === "dsh");
+		expect(dsh).toEqual({
+			value: "dsh",
+			requiresCommand: false,
+			experimental: true,
+		});
+		expect(acpProviderRequiresCommand("dsh")).toBe(false);
 	});
 });
