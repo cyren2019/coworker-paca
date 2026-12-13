@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { BOTTOM_PANEL_PANE } from "@/lib/pane-width";
+
 import { WorkbenchLayout } from "./workbench-layout";
 
 function renderLayout(
@@ -14,7 +16,6 @@ function renderLayout(
 			statusBar={<footer />}
 			panel={<div>conversation surface</div>}
 			panelOpen
-			panelHeight={320}
 			onTogglePanel={() => {}}
 			{...overrides}
 		>
@@ -76,22 +77,22 @@ describe("WorkbenchLayout", () => {
 });
 
 describe("WorkbenchLayout panel sizing", () => {
-	it("exposes the sticky panel height as a CSS variable for the region", () => {
-		renderLayout({ panelHeight: 420, band: "wide" });
+	it("sizes the panel from the shared pane config", () => {
+		renderLayout({ band: "wide" });
 		const panel = screen.getByTestId("workbench-bottom-panel");
 		expect(panel.getAttribute("style")).toContain(
-			"--paca-bottom-panel-height: 420px",
+			`--paca-bottom-panel-height: ${BOTTOM_PANEL_PANE.defaultWidth}px`,
 		);
 	});
 
 	it("offers a resize handle only while the panel is docked", () => {
-		const wide = renderLayout({ panelHeight: 420, band: "wide" });
+		const wide = renderLayout({ band: "wide" });
 		expect(screen.queryByTestId("panel-resize-handle")).toBeInTheDocument();
 		wide.unmount();
 
 		// The middle band overlays a fixed-height panel; there is nothing to
 		// resize against the content column.
-		renderLayout({ panelHeight: 420, band: "medium" });
+		renderLayout({ band: "medium" });
 		expect(screen.queryByTestId("panel-resize-handle")).not.toBeInTheDocument();
 	});
 });

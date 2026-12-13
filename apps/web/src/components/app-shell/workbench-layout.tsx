@@ -22,7 +22,6 @@ export function WorkbenchLayout({
 	statusBar,
 	panel,
 	panelOpen,
-	panelHeight,
 	panelPane,
 	onTogglePanel,
 	children,
@@ -33,9 +32,10 @@ export function WorkbenchLayout({
 	statusBar: ReactNode;
 	panel: ReactNode;
 	panelOpen: boolean;
-	/** The panel's stored height in px; falls back to the pane default. */
-	panelHeight?: number;
-	/** The live panel pane, when the caller already owns one. */
+	/** The live panel pane, when the caller already owns one. It is the one
+	 *  source of the panel's height — the frame does not accept a separate
+	 *  height, so the resizable handle and the rendered height cannot
+	 *  disagree. */
 	panelPane?: ReturnType<typeof usePaneWidth>;
 	onTogglePanel: () => void;
 	children: ReactNode;
@@ -43,7 +43,7 @@ export function WorkbenchLayout({
 	const { t } = useTranslation("appShell");
 	const ownPanelPane = usePaneWidth(BOTTOM_PANEL_PANE);
 	const activePane = panelPane ?? ownPanelPane;
-	const height = panelHeight ?? activePane.width;
+	const height = activePane.width;
 	const narrow = band === "narrow";
 	const placement = band === "wide" ? "docked" : "overlay";
 

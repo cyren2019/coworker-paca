@@ -132,7 +132,7 @@
 		}
 	},
 	"activityBar": {
-		"label": "工作台",
+		"label": "活动栏",
 		"home": "主页",
 		"myWork": "我的工作",
 		"conversations": "对话",
@@ -152,6 +152,7 @@
 	},
 	"statusBar": {
 		"connected": "已连接",
+		"connecting": "正在连接",
 		"disconnected": "未连接",
 		"reconnect": "重新连接",
 		"project": "项目：{{name}}",

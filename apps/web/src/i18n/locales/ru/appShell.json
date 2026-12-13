@@ -132,7 +132,7 @@
 		}
 	},
 	"activityBar": {
-		"label": "Рабочая область",
+		"label": "Панель действий",
 		"home": "Главная",
 		"myWork": "Моя работа",
 		"conversations": "Беседы",
@@ -152,11 +152,14 @@
 	},
 	"statusBar": {
 		"connected": "Подключено",
+		"connecting": "Подключение",
 		"disconnected": "Отключено",
 		"reconnect": "Переподключить",
 		"project": "Проект: {{name}}",
 		"running_one": "Выполняется бесед: {{count}}",
 		"running_other": "Выполняется бесед: {{count}}",
+		"running_few": "Выполняется бесед: {{count}}",
+		"running_many": "Выполняется бесед: {{count}}",
 		"version": "Версия"
 	}
 }

@@ -1,4 +1,4 @@
-import type { ComponentType } from "react";
+import type { ViewportBand } from "./breakpoints";
 
 /**
  * The Activity Bar's global destinations (ADR-0002: global only — a project's
@@ -31,8 +31,8 @@ const WORKSPACE_ACTIVITIES: readonly RailActivity[] = [
 ];
 
 /**
- * One row per administration page the old sidebar listed, with the action
- * that makes it reachable. Order is the order the rail resolves its default
+ * One row per administration page the old sidebar listed, with the actions
+ * that make it reachable. Order is the order the rail resolves its default
  * destination in, so it mirrors the old sidebar's own order.
  */
 export interface AdminDestination {
@@ -47,6 +47,10 @@ export interface AdminDestination {
 		| "nav.changelog";
 	/** Any one of these actions makes the page reachable. */
 	actions: readonly string[];
+	/** Match only the exact path: a deeper route below this segment (a plugin's
+	 *  own admin page) has its own nav item, so this one must not also light
+	 *  up for it. */
+	exact?: boolean;
 }
 
 export const ADMIN_DESTINATIONS: readonly AdminDestination[] = [
@@ -74,6 +78,7 @@ export const ADMIN_DESTINATIONS: readonly AdminDestination[] = [
 		path: "/admin/plugins",
 		labelKey: "nav.plugins",
 		actions: ["plugins:write"],
+		exact: true,
 	},
 	{
 		path: "/admin/settings",
@@ -95,7 +100,15 @@ export const ADMIN_DESTINATIONS: readonly AdminDestination[] = [
 
 export type HasAction = (action: string) => boolean;
 
-function canReachAdminDestination(
+/** Whether `pathname` names `to` or a page nested beneath it. One predicate
+ *  for every active-navigation check, so a lookalike sibling segment
+ *  (`/administrators` for `/admin`) never counts as active. */
+export function isPathWithin(pathname: string, to: string): boolean {
+	return pathname === to || pathname.startsWith(`${to}/`);
+}
+
+/** Whether one administration page is reachable for the principal. */
+export function isAdminDestinationReachable(
 	destination: AdminDestination,
 	hasAction: HasAction,
 ): boolean {
@@ -107,18 +120,20 @@ function canReachAdminDestination(
 
 /** Whether the principal can reach any administration page at all. */
 export function canReachAdministration(hasAction: HasAction): boolean {
-	return ADMIN_DESTINATIONS.some((d) => canReachAdminDestination(d, hasAction));
+	return ADMIN_DESTINATIONS.some((d) => isAdminDestinationReachable(d, hasAction));
 }
 
 /** The administration pages the principal can reach, in list order. Pages
  *  that need no specific action (What's New) are reachable exactly when the
  *  principal can reach administration at all — the same rule the old sidebar
  *  applied when it rendered the whole section. */
-export function resolveAdminDestinations(hasAction: HasAction): string[] {
+export function reachableAdminDestinations(
+	hasAction: HasAction,
+): AdminDestination[] {
 	if (!canReachAdministration(hasAction)) return [];
 	return ADMIN_DESTINATIONS.filter(
-		(d) => d.actions.length === 0 || canReachAdminDestination(d, hasAction),
-	).map((d) => d.path);
+		(d) => d.actions.length === 0 || isAdminDestinationReachable(d, hasAction),
+	);
 }
 
 /** The admin page the rail's Administration entry opens: the first reachable
@@ -127,7 +142,7 @@ export function resolveAdminDestinations(hasAction: HasAction): string[] {
  *  section appears). */
 export function resolveAdminEntryPath(hasAction: HasAction): string | null {
 	const destination = ADMIN_DESTINATIONS.find((d) =>
-		canReachAdminDestination(d, hasAction),
+		isAdminDestinationReachable(d, hasAction),
 	);
 	return destination?.path ?? null;
 }
@@ -192,10 +207,6 @@ export const PREVIOUSLY_REACHABLE_GLOBAL_PATHS: readonly string[] = [
 	...ADMIN_DESTINATIONS.map((d) => d.path),
 ];
 
-/** The rail's icon per activity. Kept here so the data above and the
- *  component that draws it cannot drift apart. */
-export type RailIcon = ComponentType<{ className?: string }>;
-
 /**
  * The section of the Primary Sidebar a pathname belongs to. Project pages
  * keep their own navigation (ADR-0002), so any project path resolves to
@@ -203,26 +214,74 @@ export type RailIcon = ComponentType<{ className?: string }>;
  */
 export type WorkbenchArea = "project" | "workspace" | "files" | "admin";
 
+/** The areas the global (outside-a-project) sidebar can select. */
+export type GlobalArea = Exclude<WorkbenchArea, "project">;
+
 export function resolveWorkbenchArea(
 	pathname: string,
 	projectId?: string | null,
 ): WorkbenchArea {
 	if (projectId) return "project";
-	if (pathname === "/admin" || pathname.startsWith("/admin/")) return "admin";
-	if (pathname === "/files" || pathname.startsWith("/files/")) return "files";
+	if (isPathWithin(pathname, "/admin")) return "admin";
+	if (isPathWithin(pathname, "/files")) return "files";
 	return "workspace";
 }
 
-/**
- * The order the Primary Sidebar's global sections appear in for an area.
- * The selected area's section leads; every other section stays present so no
- * destination is lost and the narrow band can fall back to today's order.
- */
-export const GLOBAL_SECTION_ORDER: Record<
-	Exclude<WorkbenchArea, "project">,
-	readonly ("workspace" | "files" | "admin" | "plugins")[]
-> = {
-	workspace: ["workspace", "files", "admin", "plugins"],
-	files: ["files", "workspace", "admin", "plugins"],
-	admin: ["admin", "plugins", "workspace", "files"],
-};
+/** Whether an activity is the one the current route belongs to. The rail's
+ *  Administration and Files entries lead to one page inside their area, so
+ *  membership is decided by the resolved area — a deep link to
+ *  `/admin/settings/security` still selects Administration. The workspace
+ *  activities each own a single route. */
+export function isActivityActive(
+	pathname: string,
+	activity: RailActivity,
+	projectId?: string | null,
+): boolean {
+	switch (activity.id) {
+		case "admin":
+			return resolveWorkbenchArea(pathname, projectId) === "admin";
+		case "files":
+			return resolveWorkbenchArea(pathname, projectId) === "files";
+		default:
+			return isPathWithin(pathname, activity.to);
+	}
+}
+
+/** A block of the global Primary Sidebar. The `extension` entry is the
+ *  plugin-contributed general section, kept explicitly in the order so a
+ *  plugin's section keeps its position. */
+export type GlobalSidebarSection =
+	| "workspace"
+	| "files"
+	| "admin"
+	| "plugins"
+	| "extension";
+
+/** The pre-workbench sidebar rendered every global section in this order, in
+ *  one scrolling column. The narrow band keeps exactly that (spec #2 Out of
+ *  Scope, story 14). */
+export const LEGACY_GLOBAL_SIDEBAR_ORDER: readonly GlobalSidebarSection[] = [
+	"workspace",
+	"files",
+	"extension",
+	"admin",
+	"plugins",
+];
+
+/** The sections the Primary Sidebar shows, in order. Above the narrow band
+ *  the Activity Bar selects the area, so only that area's contents render
+ *  (ADR-0002); below it the legacy single scrolling column is unchanged. */
+export function resolveGlobalSidebarEntries(
+	area: GlobalArea,
+	band: ViewportBand,
+): GlobalSidebarSection[] {
+	if (band === "narrow") return [...LEGACY_GLOBAL_SIDEBAR_ORDER];
+	switch (area) {
+		case "files":
+			return ["files", "extension"];
+		case "admin":
+			return ["admin", "plugins", "extension"];
+		default:
+			return ["workspace", "extension"];
+	}
+}

@@ -132,7 +132,7 @@
 		}
 	},
 	"activityBar": {
-		"label": "ワークベンチ",
+		"label": "アクティビティバー",
 		"home": "ホーム",
 		"myWork": "自分の作業",
 		"conversations": "会話",
@@ -152,6 +152,7 @@
 	},
 	"statusBar": {
 		"connected": "接続中",
+		"connecting": "接続しています",
 		"disconnected": "切断",
 		"reconnect": "再接続",
 		"project": "プロジェクト: {{name}}",

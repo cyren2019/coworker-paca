@@ -132,7 +132,7 @@
 		}
 	},
 	"activityBar": {
-		"label": "Không gian làm việc",
+		"label": "Thanh hoạt động",
 		"home": "Trang chủ",
 		"myWork": "Công việc của tôi",
 		"conversations": "Hội thoại",
@@ -152,6 +152,7 @@
 	},
 	"statusBar": {
 		"connected": "Đã kết nối",
+		"connecting": "Đang kết nối",
 		"disconnected": "Mất kết nối",
 		"reconnect": "Kết nối lại",
 		"project": "Dự án: {{name}}",
