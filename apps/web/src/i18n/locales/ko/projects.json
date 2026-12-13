@@ -356,6 +356,7 @@
 			"restricted": "Restricted",
 			"acpStatusConnected": "온라인",
 			"acpStatusDisconnected": "오프라인",
+			"experimental": "실험적",
 			"deleteDialog": {
 				"title": "{{name}}을(를) 삭제하시겠습니까?",
 				"description": "이 작업은 에이전트를 영구적으로 삭제하고 프로젝트에서 제거합니다. 진행 중인 대화는 중단됩니다.",

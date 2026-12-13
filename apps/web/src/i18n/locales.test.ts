@@ -60,6 +60,32 @@ describe("locale JSON structure", () => {
 		);
 	});
 
+	describe("pluralized keys", () => {
+		// The status bar's running-conversation count is the plural key this
+		// shell adds. i18next selects a suffix through Intl.PluralRules for
+		// the active locale, so a language whose rules pick "few"/"many"
+		// (Russian: 2–4 and 5+) renders the raw key without those forms and
+		// the count falls back to English. Every category the locale defines
+		// must have its own form.
+		for (const lang of SUPPORTED_LANGUAGES) {
+			it(`${lang} has a statusBar.running form for every plural category`, () => {
+				const statusBar = (
+					localesByLang[lang]?.appShell as Record<string, unknown> | undefined
+				)?.statusBar as Record<string, unknown> | undefined;
+				expect(statusBar).toBeDefined();
+
+				const categories = new Intl.PluralRules(lang).resolvedOptions()
+					.pluralCategories;
+				for (const category of categories) {
+					expect(
+						statusBar?.[`running_${category}`],
+						`${lang} is missing statusBar.running_${category}`,
+					).toEqual(expect.any(String));
+				}
+			});
+		}
+	});
+
 	for (const lang of otherLanguages) {
 		describe(lang, () => {
 			it(`has the same namespace files as "${baseLang}"`, () => {

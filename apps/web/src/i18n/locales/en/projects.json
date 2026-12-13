@@ -356,6 +356,7 @@
 			"restricted": "Restricted",
 			"acpStatusConnected": "Online",
 			"acpStatusDisconnected": "Offline",
+			"experimental": "Experimental",
 			"deleteDialog": {
 				"title": "Delete {{name}}?",
 				"description": "This permanently deletes the agent and removes it from the project. Running conversations will be stopped.",

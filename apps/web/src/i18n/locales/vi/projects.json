@@ -356,6 +356,7 @@
 			"restricted": "Restricted",
 			"acpStatusConnected": "Trực tuyến",
 			"acpStatusDisconnected": "Ngoại tuyến",
+			"experimental": "Thử nghiệm",
 			"deleteDialog": {
 				"title": "Xóa {{name}}?",
 				"description": "Thao tác này sẽ xóa vĩnh viễn agent và loại bỏ nó khỏi dự án. Các cuộc trò chuyện đang chạy sẽ bị dừng.",

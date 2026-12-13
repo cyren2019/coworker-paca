@@ -356,6 +356,7 @@
 			"restricted": "შეზღუდული",
 			"acpStatusConnected": "ონლაინ",
 			"acpStatusDisconnected": "ოფლაინ",
+			"experimental": "ექსპერიმენტული",
 			"deleteDialog": {
 				"title": "წაიშალოს {{name}}?",
 				"description": "აგენტი სამუდამოდ წაიშლება და ამოიშლება პროექტიდან. მიმდინარე საუბრები შეწყდება.",
